@@ -1,11 +1,11 @@
-import {mountCinema, TIMING} from './cinema.js?v=acting-pass';
+import {mountCinema, TIMING} from './cinema.js?v=opening-calm-01';
 export function createCutscene(options={}){
  const mounted=mountCinema(document.getElementById('stage'),{captions:true});
  let playing=false,raf=0,nextCue=0,start=0;
- const cues=[[300,'clock'],[630,'foot'],[1120,'foot'],[1460,'clock'],[1630,'foot'],[2120,'foot'],[2770,'set'],[3320,'chair'],[4490,'clock'],[5480,'clock'],[6480,'clock'],[7440,'clock'],[8260,'notice']];
+ const cues=[[450,'clock'],[1040,'foot'],[1590,'foot'],[2140,'foot'],[2690,'foot'],[3240,'foot'],[5320,'set'],[6550,'chair'],[7610,'clock'],[9600,'clock'],[11390,'clock'],[13820,'clock'],[15640,'notice'],[17600,'clock'],[20410,'foot'],[20920,'foot'],[21430,'foot']];
  const section=mounted.section;
  section.dataset.gameIntro='true';section.hidden=true;section.setAttribute('role','dialog');section.setAttribute('aria-modal','true');
- const skipButton=section.querySelector('button');skipButton.textContent='Пропустить вступление';
+ const skipButton=section.querySelector('button');skipButton.textContent='Пропустить вступление';skipButton.title='Esc / Пробел';
  const keyboard=e=>{
    if(e.key==='Escape'||e.key===' '){e.preventDefault();e.stopImmediatePropagation();mounted.skip();}
  };

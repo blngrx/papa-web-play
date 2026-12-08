@@ -36,3 +36,32 @@ body{display:block;padding:0;background:#101b24}
 .hud .life>span{align-self:end;font-weight:900;margin:.1rem 0 .4rem}
 .hud .life #hearts{align-self:start;white-space:nowrap}
 .hud .life .charge{grid-column:2;min-width:50px;margin-top:3px}
+
+/* Arcade health gems, outlined and legible over either night art or a bright shot. */
+#hearts{display:flex;align-items:center;gap:clamp(2px,.34vw,5px);filter:drop-shadow(0 1px #182128);}
+#hearts .heart{width:clamp(12px,1.9vw,24px);height:auto;aspect-ratio:14/13;padding:0;display:block;}
+#hearts .heart .heart-edge{fill:#4a2232}
+#hearts .heart .heart-mid{fill:#d83e54}
+#hearts .heart .heart-top{fill:#ff6078}
+#hearts .heart .heart-shine{fill:#ffe0cb}
+#hearts .heart.empty .heart-edge{fill:#232431}
+#hearts .heart.empty .heart-mid{fill:#555166}
+#hearts .heart.empty .heart-top{fill:#62596c}
+#hearts .heart.empty .heart-shine{fill:#8c8190}
+.hud-tools{display:grid;justify-items:end;gap:5px}
+.snack-count{white-space:nowrap;align-self:start;margin-top:3px;padding:.3em .76em;color:#ffe4ad;background:#132b3aee;border:1px solid #c49a5e;border-radius:4px;box-shadow:0 2px #172331;line-height:1.35;font-size:clamp(8px,1.1vw,14px)}
+.hud-tools #pause{margin-top:0}
+
+.level-card{position:absolute;inset:0;display:grid;place-items:center}
+.level-card{background:#121824 url("assets/chinatown-panorama.webp") 74% 44% / cover no-repeat;text-align:center;z-index:26}
+.level-card::before{content:"";position:absolute;inset:0;background:#111b2cdd}
+.level-card-lines{position:relative;display:grid;color:#ffdf92;text-shadow:0 3px #312c29;gap:.45em;line-height:1.04}
+.level-card-lines p,.level-card-lines small{margin:0;font:800 clamp(10px,2vw,22px)/1.3 ui-monospace,Menlo,monospace;letter-spacing:.19em}
+.level-card-lines p span{display:inline-block;width:2em;height:.11em;background:#dbad66;vertical-align:middle}
+.level-card-lines strong{font:900 clamp(26px,7vw,100px)/1 Georgia,serif;letter-spacing:.07em;color:#ffe5a8}
+.level-card:not([hidden]) .level-card-lines{animation:chapter-ink .38s ease-out both}
+@keyframes chapter-ink{from{opacity:0;transform:translateY(.16em)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.level-card:not([hidden]) .level-card-lines{animation:none}}
+
+.start #play{background:linear-gradient(180deg,#366985,#24465b);color:#fff2c8;border-color:#cdb480;box-shadow:0 4px #172534,0 8px 26px #0e162a9a}
+.start #play:hover{background:#447994}

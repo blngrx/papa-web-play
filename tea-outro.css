@@ -1,0 +1,26 @@
+.tea-outro[hidden]{display:none!important}
+.tea-outro{position:absolute;inset:0;z-index:25;isolation:isolate;container-type:size;background:#362622;overflow:hidden}
+.tea-room,.tea-plate,.tea-table{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.tea-room{display:none;overflow:hidden}
+.tea-room.on{display:block}
+.tea-plate,.tea-table{object-fit:cover}
+.tea-son-acting{position:absolute;right:5%;top:6%;width:58%;height:91%;image-rendering:pixelated}
+.tea-son-cel{visibility:hidden;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.tea-son-cel.on{visibility:visible}
+.tea-table{pointer-events:none;clip-path:inset(85.7% 0 0)}
+.tea-steam{position:absolute;top:56%;left:58%;opacity:.31;width:4%;height:12%;pointer-events:none;transform:translateY(calc(-1 * var(--steam-shift, 0%)))}
+.tea-steam i{position:absolute;bottom:0;left:25%;width:5%;height:16%;background:#ffe5bb;animation:tea-evap 1.65s linear infinite}
+.tea-steam i:nth-child(2){left:57%;animation-delay:-.65s}
+.tea-steam i:nth-child(3){left:83%;animation-delay:-1.2s}
+@keyframes tea-evap{from{transform:translateY(0);opacity:0}30%{opacity:.52}to{transform:translate(1cqw,-12cqh) scale(2);opacity:0}}
+.tea-bubble{position:absolute;z-index:3;top:12%;margin:0;width:min(42%,calc(var(--tea-ch,20ch) / 2 + 3em));min-height:2.9em;color:#352637;background:#fff0d6;border:2px solid #301f2a;border-radius:4px;padding:.47em .7em;box-shadow:0 3px #301f2a;font:800 clamp(.6rem,1.8cqw,1.28rem)/1.16 ui-monospace,Menlo,monospace;text-transform:uppercase;overflow-wrap:normal}
+.tea-bubble[data-speaker=dad]{right:9%}
+.tea-bubble[data-speaker=son]{left:12%;top:19%}
+.tea-bubble::after{content:'';position:absolute;top:102%;border-bottom:10px solid transparent;filter:drop-shadow(0 2px #301f2a)}
+.tea-bubble[data-speaker=dad]::after{left:7%;border-right:12px solid #fff0d6}
+.tea-bubble[data-speaker=son]::after{right:7%;border-left:12px solid #fff0d6}
+.tea-controls{position:absolute;z-index:4;right:2%;bottom:2.5%;display:flex;gap:.45rem}
+.tea-controls button{border:1px solid #e6c88b8a;border-radius:4px;background:#1e1a1e;color:#ffe9bb;padding:.43em .65em;cursor:pointer;font:650 clamp(.62rem,1.3cqw,.9rem)/1 system-ui}
+.tea-controls button:focus-visible{outline:2px solid #fbe0a4;outline-offset:3px}
+.tea-a11y{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.tea-steam{display:none}}

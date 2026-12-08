@@ -6,7 +6,7 @@ const lerp = (a,b,t) => a+(b-a)*t;
 const sign = (x, fallback=1) => Math.sign(x)||fallback;
 const P = (x,y,w,h,oneWay = false,skin='deck') => ({x,y,w,h,oneWay,skin});
 const LEVELS = [
-  { id:'workshop', boss:'son', enemy:'kettle', title:'Chinatown', hp:6, pace:1,
+  { id:'workshop', boss:'son', enemy:'sparrer', title:'Chinatown', hp:6, pace:1,
     pits:[], ledges:[], enemies:[704,1495,1732,2495,2690],
     waves:[{start:422,gate:1080},{start:1210,gate:1940},{start:2220,gate:2910}],
     mug:[2055,572], speed:56, text:'“I was keeping your mug safe, Dad.”', safe:[],
@@ -27,7 +27,7 @@ const LEVELS = [
 // Keep future routes in source; only Chinatown is available in this build.
 const PLAYABLE_LEVEL_COUNT=1;
 const battle = {
- son:     {pattern:['dash','hop'],       wind:[.70,.69], attack:[.43,.63], run:[581,290], lift:[0,566], recover:[1.26,1.31]},
+ son:     {pattern:['dash','hop'],       wind:[.80,.81], attack:[.44,.61], run:[539,285], lift:[0,525], recover:[1.30,1.34]},
  sister:  {pattern:['dash','vault'],     wind:[.54,.72], attack:[.34,.73], run:[680,333], lift:[0,650], recover:[1.22,1.30]},
  brother: {pattern:['rush','stomp'],     wind:[.71,.76], attack:[.44,.44], run:[498,72],  lift:[0,390], recover:[1.38,1.45]},
  mum:     {pattern:['sweep','tea-puff'],  wind:[.65,.78], attack:[.34,.60], run:[452,0],   lift:[0,0],   recover:[1.30,1.42]},
@@ -43,10 +43,10 @@ const routeHints=[
 ];
 const workshopBeats = [
  {x:0,id:'learn',objective:'Move right. J to punch. Jump is optional.'},
- {x:422,id:'punch',objective:'Stop the kettle to clear the way.'},
- {x:1210,id:'workshop',objective:'Two more kettles. Hit them one at a time.'},
+ {x:422,id:'punch',objective:'The tea-house club invites you to a friendly spar.'},
+ {x:1210,id:'workshop',objective:'Two club partners. Spar with them one at a time.'},
  {x:1940,id:'mug',objective:'Want a power-up? Press J by the mug.'},
- {x:2220,id:'brawl',objective:'Clear the last two kettles.'},
+ {x:2220,id:'brawl',objective:'Finish the last friendly sparring round.'},
  {x:2910,id:'arena',objective:'Wait for the son’s opening, then punch.'},
 ];
 const stageNames=['route','route','route','route','boss','surrender','intermission'];
@@ -62,7 +62,7 @@ function levelBatteries(level){
 }
 export function createGame({ onEvent = () => {} }={}) {
   const s = {
-    player: null, platforms: [], foes: [], pickups: [], mug: null, boss: null, particles: [],
+    player: null, platforms: [], foes: [], pickups: [], snacks:{tea:0,bun:0}, mug: null, boss: null, particles: [],
     viewport: {w: VIEW_W, h: VIEW_H}, levelWidth: LEVEL_W, floorY: FLOOR, cameraX: 0,
     stage: stageNames[0], objective: routeHints[0], chapter:0, level:0, levelCount:PLAYABLE_LEVEL_COUNT, levelId:LEVELS[0].id, levelTitle:LEVELS[0].title, routeMarkers:[], streetWaves:null, beat:'', hazards:[], campaignElapsed:0,
     elapsed: 0, realTime: 0, started: false, paused: false, finished: false,
@@ -89,7 +89,7 @@ export function createGame({ onEvent = () => {} }={}) {
   }
   function freshBoss() {
     const l=LEVELS[s.level];
-    return {kind:l.boss,x:3560,y:FLOOR,w:l.boss==='brother'?91:77,h:l.boss==='son'?161:l.boss==='brother'?142:134,vx:0,vy:0,hp:l.hp,maxHp:l.hp,
+    return {kind:l.boss,x:3560,y:FLOOR,w:l.boss==='brother'?91:l.boss==='son'?86:77,h:l.boss==='son'?194:l.boss==='brother'?142:134,vx:0,vy:0,hp:l.hp,maxHp:l.hp,
       facing:-1,face:-1,mode:'standby',timer:0,phase:0,active:false,surrendered:false,downTime:0,
       pattern:'',pose:'idle',openingHits:0,flash:0,grounded:true,hitThis:false,hazardMade:false};
   }
@@ -99,9 +99,9 @@ export function createGame({ onEvent = () => {} }={}) {
     s.level=index;s.levelId=l.id;s.levelTitle=l.title;s.routeMarkers=(l.markers??[]).map(o=>({...o}));s.beat=index===0?'learn':'';s.player=freshPlayer();s.platforms=levelPlatforms(l);
     s.foes=l.enemies.map((x,i)=>({kind:l.enemy,x,id:i,home:x,rest:i%2?70:55,hp:l.enemy==='toolbox'||(index===0&&i===l.enemies.length-1)?2:1,pace:l.speed,
       wave:index===0?(i===0?0:i<3?1:2):null,active:index!==0,dormant:index===0,
-      y:FLOOR,w:l.enemy==='toolbox'?84:67,h:l.enemy==='toolbox'?77:72,vx:0,vy:0,alive:true,dead:false,
-      face:i%2?1:-1,facing:i%2?1:-1,stun:0,flash:0,phase:i*.7,telegraph:0,mode:'patrol',kettleTimer:0}));
-    s.pickups=levelBatteries(l).map((o,i)=>({...o,id:i,kind:'battery',taken:false,w:21,h:32}));
+      y:FLOOR,w:l.enemy==='toolbox'?84:67,h:l.enemy==='sparrer'?126:l.enemy==='toolbox'?77:72,vx:0,vy:0,alive:true,dead:false,
+      face:i%2?1:-1,facing:i%2?1:-1,stun:0,flash:0,phase:i*.7,telegraph:0,mode:'patrol',sparTimer:0}));
+    s.snacks={tea:0,bun:0};s.pickups=levelBatteries(l).map((o,i)=>({...o,id:i,kind:'battery',taken:false,w:21,h:32}));
     s.mug={x:l.mug[0],y:l.mug[1],w:58,h:58,taken:false,kind:'mug',manual:index===0,ready:false};
     s.boss=freshBoss();s.particles=[];s.hazards=[];s.cameraX=0;s.elapsed=0;s.realTime=0;
     s.started=keepStarted;s.paused=false;s.finished=false;s.hitstop=0;s.shake=0;s.pulse=0;s.impact=null;s.feedback=null;s.batteries=0;
@@ -182,8 +182,18 @@ export function createGame({ onEvent = () => {} }={}) {
   }
   function collect(pickupIntent) {
     const p=s.player;
-    for(const b of s.pickups)if(!b.taken&&Math.abs(p.x-b.x)<p.w*.5+18 && b.y>=p.y-p.h-12 && b.y<=p.y+13){
-      b.taken=true;s.batteries++;burst(b.x,b.y,8,'coin');emit('pickup',{kind:'battery',x:b.x,y:b.y,batteries:s.batteries});
+    for(const b of s.pickups)if(!b.taken&&(b.readyAt??0)<=s.elapsed&&Math.abs(p.x-b.x)<p.w*.5+18 && b.y>=p.y-p.h-12 && b.y<=p.y+13){
+      b.taken=true;
+      if(b.kind==='tea'||b.kind==='bun'){
+        s.snacks[b.kind]++;
+        const healed=b.kind==='tea'&&p.hp<p.maxHp;
+        if(healed)p.hp++;
+        burst(b.x,b.y,8,'coin');
+        emit('pickup',{kind:b.kind,x:b.x,y:b.y,foeId:b.foeId,snacks:{...s.snacks},healed});
+        if(healed)announce('Jasmine tea. +1 heart', 'pickup');
+        continue;
+      }
+      s.batteries++;burst(b.x,b.y,8,'coin');emit('pickup',{kind:'battery',x:b.x,y:b.y,batteries:s.batteries});
       if(s.batteries%3===0 && p.hp<p.maxHp){p.hp++;announce('A spare battery. +1 heart', 'pickup');}
     }
     const m=s.mug;
@@ -233,7 +243,7 @@ export function createGame({ onEvent = () => {} }={}) {
     // Once selected, the strike style cannot silently change midway through a fist animation.
     const low=street&&s.foes.some(e=>{
       const dx=(e.x-p.x)*p.facing;
-      return e.kind==='kettle'&&!e.dead&&!e.dormant&&dx>=-12&&dx<(boosted?180:158)&&Math.abs(e.y-p.y)<76;
+      return e.kind==='sparrer'&&!e.dead&&!e.dormant&&dx>=-12&&dx<(boosted?180:158)&&Math.abs(e.y-p.y)<76;
     });
     p.combo=follow?1:0;
     p.attack={age:0,phase:'windup',duration:street?(boosted?.277:.286):(boosted?.31:.33),
@@ -291,23 +301,23 @@ export function createGame({ onEvent = () => {} }={}) {
     p.pose=p.charge>0?'drink':p.stun>0?'hurt':p.attack?p.attack.phase:!p.grounded?(p.vy<=0?'jump':'fall'):p.landed>0?'land':vel>32?'run':'idle';
     collect(pickupIntent);
   }
-  function kettle(e,p,dt) {
+  function sparrer(e,p,dt) {
     const dist=Math.abs(p.x-e.x), look=sign(p.x-e.x,e.facing);
-    e.kettleTimer=Math.max(0,e.kettleTimer-dt);
+    e.sparTimer=Math.max(0,e.sparTimer-dt);
     if(e.mode==='charge'){
-      e.vx=0;e.telegraph=1-e.kettleTimer/.62;
-      if(!e.kettleTimer){e.mode='rush';e.kettleTimer=.38;e.telegraph=0;emit('enemyRush',{x:e.x,y:e.y,kind:e.kind});}
+      e.vx=0;e.telegraph=1-e.sparTimer/.62;
+      if(!e.sparTimer){e.mode='rush';e.sparTimer=.38;e.telegraph=0;emit('enemyRush',{x:e.x,y:e.y,kind:e.kind});}
     }else if(e.mode==='rush'){
       e.vx=e.facing*(e.id===0?266:306);
-      if(!e.kettleTimer){e.mode='recover';e.kettleTimer=.78;e.vx=0;}
+      if(!e.sparTimer){e.mode='recover';e.sparTimer=.78;e.vx=0;}
     }else if(e.mode==='recover'){
       e.vx=0;
-      if(!e.kettleTimer)e.mode='patrol';
+      if(!e.sparTimer)e.mode='patrol';
     }else{
       e.mode='patrol';e.telegraph=0;
       if(dist<220 && Math.abs(p.y-e.y)<120 && e.grounded){
-        face(e,look);e.mode='charge';e.kettleTimer=.62;e.vx=0;
-        emit('enemyWarn',{x:e.x,y:e.y,kind:e.kind,windup:e.kettleTimer});
+        face(e,look);e.mode='charge';e.sparTimer=.62;e.vx=0;
+        emit('enemyWarn',{x:e.x,y:e.y,kind:e.kind,windup:e.sparTimer});
       }else{
         if(Math.abs(e.x-e.home)>=e.rest&&sign(e.x-e.home)===e.facing)face(e,-e.facing);
         e.vx=e.facing*e.pace;
@@ -323,7 +333,7 @@ export function createGame({ onEvent = () => {} }={}) {
         continue;
       }
       e.phase+=dt;e.stun=Math.max(0,e.stun-dt);e.flash=Math.max(0,e.flash-dt);
-      if(e.stun<=0&&e.kind==='kettle')kettle(e,p,dt);
+      if(e.stun<=0&&e.kind==='sparrer')sparrer(e,p,dt);
       else if(e.stun<=0){
         if(Math.abs(e.x-e.home)>=e.rest&&sign(e.x-e.home)===e.facing)face(e,-e.facing);
         e.mode='patrol';e.vx=e.facing*e.pace;
@@ -342,12 +352,12 @@ export function createGame({ onEvent = () => {} }={}) {
       if(e.kind==='clock'&&!e.stun){e.x+=e.vx*dt;e.vy=0;}
       else sweepBody(e,dt,1800,false);
       if(e.y>730){e.y=FLOOR;e.x=e.home;e.vy=0;}
-      if(e.kind==='kettle'){
+      if(e.kind==='sparrer'){
         const end=LEVELS[0].waves[e.wave]?.gate??2900;
         if(e.x>end-e.w*.5-10){e.x=end-e.w*.5-10;e.vx=0;}
         if(e.x<e.home-195){e.x=e.home-195;e.vx=0;}
       }
-      if(e.stun<=0&&(e.kind!=='kettle'||e.mode==='rush')&&overlaps(p,e,-11,-5))hurt(e.x,e.kind);
+      if(e.stun<=0&&(e.kind!=='sparrer'||e.mode==='rush')&&overlaps(p,e,-11,-5))hurt(e.x,e.kind);
     }
   }
   function hitTargets() {
@@ -366,9 +376,18 @@ export function createGame({ onEvent = () => {} }={}) {
     };
     for(const e of s.foes) if(!e.dormant&&!e.dead&&e.stun<=0&&!a.targets.has(e.id)&&hits(e)){
       a.targets.add(e.id);e.hp-=a.boosted?2:1;e.flash=.22;e.stun=.3;
-      if(e.kind==='kettle'){e.mode='recover';e.kettleTimer=.54;e.telegraph=0;}
+      if(e.kind==='sparrer'){e.mode='recover';e.sparTimer=.54;e.telegraph=0;}
       e.vx=p.facing*(a.boosted?635:355);e.vy=a.boosted?-395:-265;
-      if(e.hp<=0){e.dead=true;e.alive=false;e.ttl=.75;e.mode='broken';announce(e.kind==='kettle'?'Still under warranty?':'Warranty expired.', 'hit',.85);}
+      if(e.hp<=0){
+        e.dead=true;e.alive=false;e.ttl=.75;e.mode='broken';
+        if(e.kind==='sparrer'){
+          const kind=e.id%2===0?'tea':'bun', wave=LEVELS[0].waves[e.wave];
+          const x=clamp(e.x,16,wave.gate-24),y=FLOOR-26;
+          const item={id:'spar-'+e.id,foeId:e.id,kind,x,y,w:34,h:30,taken:false,readyAt:s.elapsed+.24};
+          s.pickups.push(item);emit('lootDrop',{kind,x,y,foeId:e.id});
+          announce('Good spar! Take a refreshment.', 'hit',.85);
+        }else announce('Warranty expired.', 'hit',.85);
+      }
       s.hitstop=a.boosted?.095:.068;s.shake=a.boosted?.24:.12;
       const impact=s.level===0?impactAt(p,a,e):null;
       burst(impact?.x??e.x,impact?.y??e.y-35,a.boosted?26:15,'spark',p.facing);
@@ -432,7 +451,8 @@ export function createGame({ onEvent = () => {} }={}) {
       b.x=clamp(b.x+b.vx*dt,2960,3690);
       if(cfg.lift[v]){b.y+=b.vy*dt;b.vy+=v&&b.kind==='sister'?2050*dt:1850*dt;b.y=Math.min(FLOOR,b.y);}
       if((b.pattern==='stomp'&&time>.34)||(b.pattern==='tea-puff'&&time>.14))makeHazard(b);
-      if(b.pattern!=='tea-puff'&&!b.hitThis&&overlaps(p,b,3,-8)){
+      const reach=b.kind==='son'?{...b,x:b.x+b.facing*(v?29:19),w:b.w+(v?34:22),h:v?b.h*.72:b.h}:b;
+      if(b.pattern!=='tea-puff'&&!b.hitThis&&overlaps(p,reach,3,-8)){
         b.hitThis=true;hurt(b.x,b.pattern);
       }
       if(b.timer<=0){b.mode='recover';b.pose='recover';b.openingHits=0;b.vx=b.vy=0;b.y=FLOOR;b.timer=cfg.recover[v];}
