@@ -1,7 +1,0 @@
-.film-scene[hidden],.film-loading[hidden]{display:none!important}
-.film-scene{position:absolute;inset:0;z-index:39;isolation:isolate;background:#110d13;color:#fff4d8;container-type:size}
-.film-scene video{display:block;width:100%;height:100%;object-fit:contain}
-.film-skip{position:absolute;right:2%;bottom:3%;z-index:2;border:1px solid #dcb987;background:#211e26e8;border-radius:4px;padding:.52em .77em;color:#ffefcf;font:700 clamp(10px,1.35cqw,17px)/1.15 system-ui;cursor:pointer}
-.film-skip:focus-visible{outline:2px solid #ffe6aa;outline-offset:3px}
-.film-loading{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);background:#211e26e8;border:1px solid #dcb987;padding:.7em 1em;color:#ffefcf;font:700 clamp(10px,1.6cqw,18px)/1.15 system-ui}
-.game-shell:has(.stage[data-film-playing]) .guide,.game-shell:has(.stage[data-film-playing]) .touch{visibility:hidden}
