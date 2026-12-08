@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 27 12" shape-rendering="crispEdges">
+<title>ЧАЕМ</title><defs><path id="letters" d="M0 0h1v1h-1zM4 0h1v1h-1zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM1 3h4v1h-4zM4 4h1v1h-1zM4 5h1v1h-1zM4 6h1v1h-1zM7 0h3v1h-3zM6 1h2v1h-2zM9 1h2v1h-2zM6 2h1v1h-1zM10 2h1v1h-1zM6 3h5v1h-5zM6 4h1v1h-1zM10 4h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM6 6h1v1h-1zM10 6h1v1h-1zM12 0h5v1h-5zM12 1h1v1h-1zM12 2h1v1h-1zM12 3h4v1h-4zM12 4h1v1h-1zM12 5h1v1h-1zM12 6h5v1h-5zM18 0h1v1h-1zM22 0h1v1h-1zM18 1h2v1h-2zM21 1h2v1h-2zM18 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM18 4h1v1h-1zM22 4h1v1h-1zM18 5h1v1h-1zM22 5h1v1h-1zM18 6h1v1h-1zM22 6h1v1h-1z"/><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff5c3"/><stop offset=".44" stop-color="#f8d679"/><stop offset=".46" stop-color="#efbd59"/><stop offset="1" stop-color="#e2a247"/></linearGradient></defs>
+<use xmlns:xlink="http://www.w3.org/1999/xlink" href="#letters" transform="translate(0 1.6)" fill="#2b1615" stroke="#1b1519" stroke-width="1.6"/>
+<use xmlns:xlink="http://www.w3.org/1999/xlink" href="#letters" transform="translate(0 .75)" fill="#b96c2d" stroke="#a56834" stroke-width=".58"/>
+<use xmlns:xlink="http://www.w3.org/1999/xlink" href="#letters" fill="url(#gold)" stroke="#ffdb7c" stroke-width=".16"/>
+</svg>

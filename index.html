@@ -3,13 +3,37 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark"><title>Испытание Чаем — Чайнатаун</title>
-<link rel="stylesheet" href="style.css?v=stage-05">
-<link rel="stylesheet" href="cutscene.css?v=stage-05">
-<link rel="stylesheet" href="mug-title.css?v=rest-title-01">
-<link rel="stylesheet" href="train-encounter.css?v=stage-05">
-<link rel="stylesheet" href="train-epilogue.css?v=stage-05">
+<style>#arcade-boot{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:auto;box-sizing:border-box;padding:24px;color:#fff4d8;background:radial-gradient(ellipse at 48% 42%,#30342c,#151b20 66%,#101418);font-family:system-ui,sans-serif}
+#arcade-boot[hidden],#arcade-boot [hidden],#front[hidden]{display:none!important}
+.arcade-boot-card{width:min(90vw,32rem);margin:auto;text-align:center;padding:clamp(12px,4vw,36px);border:1px solid #c8a27166;box-sizing:border-box;background:#15191adc;box-shadow:0 12px 45px #05070755}
+.arcade-boot-brand{letter-spacing:.18em;color:#e5ad6a;font-weight:800;font-size:clamp(.65rem,2.4vw,.88rem)}
+#arcade-boot h1{font:700 clamp(1.7rem,6vw,3rem)/1.08 Georgia,serif;margin:.3rem 0}
+#arcade-boot progress{width:min(94%,24rem);height:.65rem;accent-color:#e4b46d}
+#arcade-boot [data-boot-status],#arcade-boot [data-boot-count]{margin:.6rem 0;font-size:clamp(.75rem,2.6vw,1rem)}
+#arcade-boot button{margin-top:.4rem;padding:.65rem 1rem;background:#e8bc78;color:#1b2028;border:1px solid #b39268;border-radius:4px;font-weight:750;cursor:pointer}
+</style>
+<link rel="stylesheet" media="print" data-arcade-css onerror="this.dataset.failed=1" onload="this.media=&quot;all&quot;" href="style.css?v=stage-05">
+<link rel="stylesheet" media="print" data-arcade-css onerror="this.dataset.failed=1" onload="this.media=&quot;all&quot;" href="cutscene.css?v=stage-05">
+<link rel="stylesheet" media="print" data-arcade-css onerror="this.dataset.failed=1" onload="this.media=&quot;all&quot;" href="mug-title.css?v=campaign-01">
+<link rel="stylesheet" media="print" data-arcade-css onerror="this.dataset.failed=1" onload="this.media=&quot;all&quot;" href="train-encounter.css?v=stage-05">
+<link rel="stylesheet" media="print" data-arcade-css onerror="this.dataset.failed=1" onload="this.media=&quot;all&quot;" href="train-epilogue.css?v=stage-05">
 </head>
 <body>
+<section id="arcade-boot" aria-label="Загрузка игры" data-state="starting" role="region">
+<div class="arcade-boot-card">
+<p class="arcade-boot-brand">◆ ИСПЫТАНИЕ ЧАЕМ</p>
+<h1>Загружаем игру</h1>
+<p data-boot-status role="status">Подготавливаем Чайна-таун…</p>
+<progress aria-label="Загрузка ресурсов"></progress><p data-boot-count></p>
+<button type="button" data-boot-retry hidden>Повторить загрузку</button>
+<noscript>Для запуска игры включите JavaScript.</noscript>
+</div></section>
+<script>
+setTimeout(function(){var b=document.getElementById('arcade-boot');if(b.dataset.state!=='starting')return;
+b.querySelector('[data-boot-status]').textContent='Не удалось запустить загрузку. Проверьте соединение.';
+var r=b.querySelector('[data-boot-retry]');r.hidden=false;r.addEventListener('click',function(){location.reload();},{once:true});},20000);
+</script>
+
 <main class="game-shell">
   <header class="mast"><div class="brand"><span class="emblem">◆</span><strong>ИСПЫТАНИЕ <span class="punct">ЧАЕМ</span></strong><span class="chapter-label">/ ИГРА ДЛЯ СВОИХ</span></div><div class="utility"><button id="sound" aria-label="Звук" aria-pressed="true" title="Звук">♫ <span>ЗВУК</span></button><button id="full" aria-label="Во весь экран" title="Во весь экран">⛶</button></div></header>
   <div class="stage" id="stage">
@@ -20,13 +44,15 @@
       <div class="objective"><span id="region">ЧАЙНАТАУН</span><strong id="objective"></strong></div>
       <div class="hud-tools"><div id="snack-count" class="snack-count" aria-label="Находки"></div><button id="pause" aria-label="Пауза" title="Пауза">Ⅱ</button></div>
     </div>
-    <div class="overlay start mug-front mug-front--rest" id="front">
-      <figure class="mug-rest-art">
-        <video id="title-rest" muted loop playsinline preload="auto" poster="assets/dad-title-rest-poster.webp?v=rest-title-01" src="assets/dad-title-rest.mp4?v=rest-title-01" aria-label="Отец спокойно отдыхает в кресле"></video>
-      </figure>
-      <div class="front-copy mug-front-copy">
-        <h1>Испытание<br>Чаем</h1>
-        <button class="primary" id="play">Начать играть</button>
+    <div class="overlay start mug-front mug-front--arcade" id="front" hidden>
+      <canvas class="title-campaign-canvas" width="1280" height="720" aria-hidden="true"></canvas>
+      <audio id="title-music" preload="none" loop src="assets/audio/title-menu.ogg?v=campaign-01"></audio>
+      <div class="front-copy arcade-copy">
+        <h1 aria-label="Испытание Чаем">
+          <img class="arcade-logo-trial" src="assets/title/logotype-trial.svg" alt="">
+          <img class="arcade-logo-tea" src="assets/title/logotype-tea.svg" alt="">
+        </h1>
+        <button class="primary" id="play" disabled>Начать играть</button>
       </div>
     </div>
     <div id="level-card" class="level-card" role="status" aria-label="Уровень один. Чайна-таун." hidden>
@@ -37,7 +63,7 @@
     <div class="overlay centre" id="modal" hidden><div><p class="edition" id="modal-tag">ПЕРЕРЫВ</p><h2 id="modal-title">Пауза</h2><p id="modal-copy"></p><button class="primary" id="resume">ПРОДОЛЖИТЬ</button><button class="secondary" id="restart">НАЧАТЬ ЗАНОВО</button></div></div>
     <div class="chapter-toast" id="toast" aria-hidden="true"></div>
   </div>
-  <footer class="guide"><div><kbd>←</kbd><kbd>→</kbd><span>ДВИЖЕНИЕ</span></div><div><kbd>ПРОБЕЛ</kbd><span>ПРЫЖОК</span></div><div><kbd>J</kbd><span>УДАР</span></div><div><kbd>ESC</kbd><span>ПАУЗА</span></div><span class="gamepad" id="pad">○ ГЕЙМПАД</span></footer>
+  <footer class="guide"><div><kbd>←</kbd><kbd>→</kbd><span>ДВИЖЕНИЕ</span></div><div><kbd>ПРОБЕЛ</kbd><span>ПРЫЖОК</span></div><div><kbd>J</kbd><kbd>ЛКМ</kbd><span>УДАР</span></div><div><kbd>ESC</kbd><span>ПАУЗА</span></div><span class="gamepad" id="pad">○ ГЕЙМПАД</span></footer>
   <aside class="touch" id="touch" aria-label="Экранные кнопки" hidden><button data-key="ArrowLeft" aria-label="Влево">←</button><button data-key="ArrowRight" aria-label="Вправо">→</button><span></span><button data-key="KeyJ" aria-label="Удар">✦</button><button data-key="Space" aria-label="Прыжок">↑</button></aside>
-</main><script type="module" src="main.js?v=son-boss-01"></script>
+</main><script type="module" src="main.js?v=campaign-01"></script>
 </body></html>

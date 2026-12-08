@@ -432,13 +432,13 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     if(b.mode==='approach'){
       b.pose='run';face(b,sign(p.x-b.x,b.facing));
       if(distance>142){b.x=clamp(b.x+b.facing*Math.min(275*dt,Math.max(0,distance-133)),CHINATOWN.arenaLeft,CHINATOWN.arenaRight);return;}
-      b.pattern=['flying-kicks','dash','aerial-flip'][b.phase%3];
+      b.pattern=['flying-kicks','low-sweep','aerial-flip'][b.phase%3];
       const flip=b.pattern==='aerial-flip';
-      b.mode='windup';b.pose='windup';b.timer=flip?.86:b.pattern==='flying-kicks'?.63:.45;
+      b.mode='windup';b.pose='windup';b.timer=flip?.86:b.pattern==='flying-kicks'?.63:.76;
       b.laneStart=b.x;
       // The flip marks one landing point, locks it before the jump, and never tracks Dad in the air.
-      b.laneEnd=clamp(flip?p.x:b.x+b.facing*(b.pattern==='flying-kicks'?285:236),CHINATOWN.arenaLeft,CHINATOWN.arenaRight);
-      b.attackDuration=flip?.94:b.pattern==='flying-kicks'?.59:.38;b.lastBeat=-1;b.hitThis=false;
+      b.laneEnd=clamp(flip?p.x:b.x+b.facing*(b.pattern==='flying-kicks'?285:174),CHINATOWN.arenaLeft,CHINATOWN.arenaRight);
+      b.attackDuration=flip?.94:b.pattern==='flying-kicks'?.59:.45;b.lastBeat=-1;b.hitThis=false;
       emit('bossWarn',{x:b.x,y:b.y,boss:b.kind,pattern:b.pattern,laneStart:b.laneStart,laneEnd:b.laneEnd,duration:b.timer,beats:b.pattern==='flying-kicks'?3:1});return;
     }
     const cue={x:b.x,y:b.y,boss:b.kind,pattern:b.pattern,laneStart:b.laneStart,laneEnd:b.laneEnd};
@@ -448,6 +448,25 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     }
     if(b.mode==='attack'){
       const fly=b.pattern==='flying-kicks', t=clamp(1-b.timer/b.attackDuration,0,1);
+      if(b.pattern==='low-sweep'){
+        const head=lerp(b.laneStart,b.laneEnd,clamp(t/.67,0,1));
+        b.x=lerp(b.laneStart,b.laneEnd,clamp(t/.72,0,1)*.52);b.y=FLOOR;
+        const left=Math.min(b.laneStart,head),right=Math.max(b.laneStart,head);
+        if(t>=.22&&b.lastBeat<0){
+          b.lastBeat=0;emit('bossBeat',{...cue,x:head,y:FLOOR,beat:1,beats:1});
+          burst(head,FLOOR-4,9,'dust',b.facing);
+        }
+        // Ground lane only, without steering or body damage: a timely jump
+        // clears it, or step behind the start / beyond the marked endpoint.
+        if(t>=.22&&t<=.73&&!b.hitThis&&p.y>FLOOR-37&&p.x+p.w*.30>=left&&p.x-p.w*.30<=right){
+          b.hitThis=true;hurt(head,b.pattern);
+        }
+        if(b.timer<=0){
+          b.mode='recover';b.pose='recover';b.openingHits=0;b.vx=b.vy=0;b.y=FLOOR;b.timer=1.48;
+          emit('bossRecover',{...cue,x:b.x,duration:b.timer});
+        }
+        return;
+      }
       if(b.pattern==='aerial-flip'){
         const air=clamp(t/.83,0,1);
         b.x=lerp(b.laneStart,b.laneEnd,air*air*(3-2*air));b.y=FLOOR-Math.sin(Math.PI*air)*157;

@@ -3,13 +3,13 @@
 export function createTeaFlow({mount, hideReplay, showReplay, resetActions, extraReady, host}){
  let playing=false, played=false, scene=null, pending=null, loading=null, timer=0, serial=0;
  function decode(image){
-   if(image.naturalWidth)return Promise.resolve();
    return image.decode().catch(()=>{
      const u=new URL(image.src,location.href);u.searchParams.set('retry',Date.now().toString(36));
      image.src=u.href;return image.decode();
    });
  }
- function warm(){
+ function warm(retry=false){
+   if(retry&&scene&&!playing){scene.section.remove();scene=null;pending=null;}
    if(!scene)scene=mount();
    if(!pending){
      const nodes=Array.from(scene.section.querySelectorAll('img')).filter(image=>image.getAttribute('src')).map(decode);

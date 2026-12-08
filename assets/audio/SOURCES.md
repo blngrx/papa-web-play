@@ -34,3 +34,19 @@ Candidate originals (CC0 1.0, confirmed on each Freesound page):
 Put authorised source files in raw/ as hiya.wav and heyah.wav (or corresponding .mp3 for the public listen preview) and run python finish.py. The source takes remain untouched. Web outputs are mono, softened and front-trimmed, peak -15.4dBFS. No synthetic vocal is used.
 
 Both authentic public preview files were obtained from the player on their official Freesound pages. Although original WAV downloads require login, these public previews reproduce the original performances. Processed assets: boss-kiai-1-short.mp3 (same first performance, pitch-preserving 1.65x tempo for the shorter motion), boss-kiai-2.mp3 (second performance, trimmed only), boss-flip-swish.mp3 ([Plucking an Elastic Band — dsebeste](https://freesound.org/people/dsebeste/sounds/355041/), CC0 1.0, a short lighter EQ and decay cut from the recorded elastic source).
+
+## Campaign title
+### Menu music
+- Music: [Determined Pursuit (epic orchestra loop) — Emma_MA](https://opengameart.org/content/determined-pursuit-epic-orchestra-loop), CC0 1.0; source author describes strings, horns and drums. This is a licensed adaptation, not a bespoke original composition. No Cavill reference audio or melody used.
+- Source: verified CC0 element in author's own OpenGameArt project, file determined_pursuit_loop.wav. The cut is 21.000–33.000s (8 bars at 160 BPM, inferred from periodic transient spacing); final 80 ms crossfade to matching preceding beat, no tempo manipulation. Lowered volume, gentle peak control. MP3 audition has fades for one-shot; OGG and WAV are un-faded sample-contiguous repeat options.
+- Alternate investigated but not used: Emma_MA, Generic Trailer Music (too delayed an intro for this menu); Basil, Prepare to fight.
+# Papa comic title audio
+
+All sources verified CC0 1.0 at their primary Freesound pages; real recorded performances, no voice cloned. Audio was trimmed, softened with bandpass, tapered and levelled. No generated oscillator.
+
+- cat-meow.mp3, .66 s, and cat-mew.mp3, .40 s: [ANMLCat_Domestic Cat Meows 01_KVV AUDIO_FREE by KVV_Audio](https://freesound.org/people/KVV_Audio/sounds/728095/). Two distinct real meows, source .155–.795 and 1.80–2.18 s.
+- dad-play-roar.mp3, .68 s: [Monster roar by colorsCrimsonTears](https://freesound.org/people/colorsCrimsonTears/sounds/537883/), .16–.808 s, deliberately short and softened to 2.95kHz for comic pretend roar, not meant as Dad's copied voice.
+- cat-scurry.mp3, .49 s: [footsteps low shoes by Yuval](https://freesound.org/people/Yuval/sounds/209811/). Four tiny individual Foley edits cut into a fade-away scamper; this is a footstep proxy, not an actual cat recording.
+- boss-sweep-breath.mp3, .45 s: [ShoutingPunches_Male by BaggoNotes](https://freesound.org/people/BaggoNotes/sounds/718967/), .605 offset after 5 s, single short male exertion. Optional; it is not guaranteed to enunciate “hi-yah”.
+
+FFmpeg decoded all five assets; premaster peaks -19.3 to -30.8 dBFS.

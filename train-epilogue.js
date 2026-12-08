@@ -56,6 +56,24 @@ export function mountTrainEpilogue(host,{onCue}={}){
    ctx.lineCap='round';ctx.lineWidth=7;ctx.strokeStyle='#4b3428';ctx.beginPath();ctx.moveTo(gx-20,topY+2);ctx.lineTo(gx+20,topY-2);ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle='#c9a264';ctx.stroke();
    return [gx,topY];
  }
+ // Sample the same note artwork on a flat, slanted surface below the front lip.
+ function tinPaper(){
+   const im=art.paper;
+   if(!im.complete||!im.naturalWidth)return;
+   ctx.save();ctx.beginPath();
+   [[636,433],[996,397],[1134,449],[731,490]].forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+   ctx.closePath();ctx.clip();
+   ctx.transform(1,-.078,.46,.39,772,439);
+   ctx.fillStyle='rgba(25,16,12,.53)';ctx.fillRect(2,5,229,109);
+   ctx.drawImage(im,0,0,229,109);
+   ctx.restore();
+ }
+ function tin(angle,showPaper){
+   draw('box',610,386,555,278);
+   if(showPaper)tinPaper();
+   // Lid and then the original hand are composited in front of the note.
+   return drawLid(angle);
+ }
  function seek(t){
    elapsed=Math.max(0,Math.min(END,t));t=elapsed;
    const rm=reduced.matches;
@@ -70,14 +88,10 @@ export function mountTrainEpilogue(host,{onCue}={}){
       const z=beat==='note'?10000:t-beats[0];
       draw('table',0,0,W,H);
       if(beat==='note'){
-        // Cut to the note as it lies on the felt, with the same glass on its right edge.
-        draw('table',170,523,445,249,0,0,W,H);
-        ctx.save();ctx.translate(205,174);ctx.rotate(-.045);
-        ctx.fillStyle='rgba(20,42,30,.32)';ctx.fillRect(7,14,840,423);
-        draw('paper',0,0,840,423);ctx.restore();
-        draw('glass',1099,88,250,450);
+        // Magnify the very same open tin and note rather than moving the note onto the felt.
+        ctx.save();ctx.translate(700,430);ctx.scale(3.0,3.0);ctx.translate(-889,-460);
+        draw('table',0,0,W,H);tin(2.01,true);ctx.restore();
       }else{
-        draw('paper',208,574,218,109);
         ellipse(491,654,75,13,'rgba(22,33,28,.37)');
         ellipse(865,661,246,35,'rgba(19,38,27,.44)');
         const phase=rm?1:e(z,250,1370);
@@ -94,9 +108,8 @@ export function mountTrainEpilogue(host,{onCue}={}){
           reach(-34-350*leave,435-130*leave,415,191);
          }
         }
-        draw('box',610,386,555,278);
         const a=(rm?(z>5350?1:0):e(z,4050,5930))*2.01;
-        const [gx,gy]=drawLid(a);
+        const [gx,gy]=tin(a,a>.025);
         const approach=e(z,2710,3880),away=e(z,6180,7060);
         if(!rm&&z>2710&&z<7070){
          const offset=(1-approach+away)*290;

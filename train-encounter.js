@@ -16,7 +16,7 @@ export function mountTrainEncounter(host,{onCue,captions=true}={}){
  const wide=room('wide'), close=room('close'), glass=room('glass'), dad=room('dad');
  const build=(r,cls)=>Array.from({length:3},(_,i)=>image(r,source('son-'+i),'train-cel '+cls));
  const wideSon=build(wide,'train-wide-son'), closeSon=build(close,'train-close-son');
- for(const k of steps){const a=new Image();a.src=asset(k);}
+ const walkAssets=steps.map(k=>{const a=new Image();a.src=asset(k);return a;});
  const walker=image(wide,asset('train-dad-stand'),'train-walker');
  image(wide,source('wide'),'train-front-wide');
  image(close,source('close'),'train-front-close');
@@ -69,5 +69,5 @@ export function mountTrainEncounter(host,{onCue,captions=true}={}){
   function tick(now){if(!playing)return;seek(now-start);for(const [time,key] of cues)if(previous<time&&time<=t&&t-time<140)onCue?.(key);previous=t;if(t>=TRAIN_TIMING.end)finish(false);else frame=requestAnimationFrame(tick);}
   frame=requestAnimationFrame(tick);
  }
- return {play,skip,seek,section:root,setCaptions:v=>{captions=Boolean(v);seek(t);}};
+ return {ready:()=>Promise.all(walkAssets.map(im=>im.decode())),play,skip,seek,section:root,setCaptions:v=>{captions=Boolean(v);seek(t);}};
 }

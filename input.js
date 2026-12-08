@@ -11,7 +11,7 @@ export function createInput(target = window) {
   const padBlocked = {jump:false,punch:false,start:false};
   const host = target.navigator ?? globalThis.navigator;
   let previousPad = { jump: false, punch: false, start: false };
-  let active = true;
+  let active = true, pointerPunch = false;
   function down(event) {
     if (!active || !controlled.has(event.code) || event.altKey || event.metaKey || event.ctrlKey) return;
     if (event.target?.closest?.('input,textarea,select,[contenteditable=true]')) return;
@@ -22,7 +22,7 @@ export function createInput(target = window) {
   }
   function up(event) { held.delete(event.code);actionBlocked.delete(event.code); }
   function blur() {
-    held.clear();queued.clear();actionBlocked.clear();previousPad={jump:false,punch:false,start:false};
+    held.clear();queued.clear();pointerPunch=false;actionBlocked.clear();previousPad={jump:false,punch:false,start:false};
     for(const k of Object.keys(padBlocked))padBlocked[k]=false;
   }
   function selectedPad() {
@@ -35,7 +35,7 @@ export function createInput(target = window) {
   }
   function clearActionEdges() {
     // Cinematic-to-play: a direction stays down, while already-held actions require a fresh press.
-    queued.clear();
+    queued.clear();pointerPunch=false;
     for(const code of [...keys.jump,...keys.punch,...keys.start])if(held.has(code))actionBlocked.add(code);
     previousPad=actionPad(selectedPad());
     for(const k of Object.keys(padBlocked))padBlocked[k]=previousPad[k];
@@ -56,13 +56,15 @@ export function createInput(target = window) {
       const edge=k=>keys[k].some(code=>queued.has(code)&&!actionBlocked.has(code)) ||
         (pad[k]&&!padBlocked[k]&&!previousPad[k]);
       const move = (Number(have('right')) - Number(have('left'))) || dir || analog;
+      const pointer = pointerPunch; pointerPunch=false;
       const result = {
-        move, jump: have('jump') || (pad.jump&&!padBlocked.jump), punch: have('punch') || (pad.punch&&!padBlocked.punch),
-        jumpPressed: edge('jump'), punchPressed: edge('punch'), startPressed: edge('start'),
+        move, jump: have('jump') || (pad.jump&&!padBlocked.jump), punch: pointer || have('punch') || (pad.punch&&!padBlocked.punch),
+        jumpPressed: edge('jump'), punchPressed: pointer || edge('punch'), startPressed: edge('start'),
         connected: Boolean(connected),
       };
       previousPad = pad; queued.clear(); return result;
     },
+    punchOnce(){if(active)pointerPunch=true;},
     clear: blur, clearActionEdges,
     destroy() {
       if (!active) return; active = false; blur();
