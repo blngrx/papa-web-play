@@ -1,3 +1,4 @@
+import {warmRobePalette} from './robe-palette.js?v=mug-01';
 import {mountTrainEncounter} from './train-encounter.js?v=stage-05-scenes-1';
 import {mountTrainEpilogue} from './train-epilogue.js?v=stage-05-scenes-1';
 import {createTeaFlow} from './tea-flow.js?v=stage-05-scenes-1';
@@ -39,8 +40,11 @@ const sceneAudio=key=>{
  else if(/tin|lid|set/.test(key))recordings.cue('kettle',{volume:.48});
  else if(/paper|note|notice/.test(key))recordings.cue('notice');
 };
-const robeArt=Object.entries(frames).filter(([name])=>name.startsWith('gi-')||name.startsWith('son-stage-')).map(([,im])=>im);
-function readyRobes(){return Promise.allSettled(robeArt.map(im=>im.naturalWidth?Promise.resolve():im.decode()));}
+let paintedRobes;
+function readyRobes(){
+ if(!paintedRobes)paintedRobes=warmRobePalette(frames);
+ return paintedRobes;
+}
 function removeOverlays(){get('modal').hidden=true;get('toast').classList.remove('show');}
 const encounterFlow=createTeaFlow({
  host:get('stage'),extraReady:readyRobes,
@@ -57,6 +61,27 @@ const teaFlow=createTeaFlow({
  resetActions:()=>raw.clearActionEdges?.()
 });
 let footIndex=0;
+const titleVideo=get('title-sip');
+let titleAudioEnabled=false,previousTitleTime=0;
+function titleAudioTick(){
+ if(!titleVideo)return;
+ const t=titleVideo.currentTime;
+ if(titleAudioEnabled&&!muted&&!get('front').hidden&&!titleVideo.paused&&ac?.state==='running'&&previousTitleTime<4.96&&t>=4.96&&t<5.4){
+   recordings.cue('mug',{volume:.43});
+ }
+ previousTitleTime=t;
+}
+titleVideo?.addEventListener('timeupdate',titleAudioTick);
+function titlePlayback(){
+ if(!titleVideo||matchMedia('(prefers-reduced-motion: reduce)').matches||document.hidden||get('front').hidden){
+   titleVideo?.pause();return;
+ }
+ titleVideo.play().catch(()=>{});
+}
+document.addEventListener('visibilitychange',titlePlayback);
+titlePlayback();
+
+
 const touchKeys = new Set();
 const raw = createInput(window);
 const objective=get('objective'),region=get('region'),pad=get('pad'),hearts=get('hearts');
@@ -411,7 +436,7 @@ function render(time){
 function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch{}}if(ac?.state==='suspended')ac.resume().catch(()=>{});recordings.prepare();}
 function start(){
  if(active||starting)return;
- starting=true;unlock();teaFlow.warm().catch(()=>{});encounterFlow.warm().catch(()=>{});readyRobes();raw.clear?.();get('front').hidden=true;
+ starting=true;titleVideo?.pause();unlock();teaFlow.warm().catch(()=>{});encounterFlow.warm().catch(()=>{});readyRobes();raw.clear?.();get('front').hidden=true;
  intro.play({onDone:info=>{
   loadingChapter=true;get('level-card').hidden=false;
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -474,7 +499,7 @@ get('play').addEventListener('click',()=>{enterFullscreen();start();});
 get('pause').addEventListener('click',()=>{viaUI=true;c.focus({preventScroll:true});});
 get('resume').addEventListener('click',()=>{if(['complete','finished','victory','won','win'].includes(statePhase()))loop.reset();else viaUI=true;c.focus({preventScroll:true});});
 get('restart').addEventListener('click',()=>{loop.reset();c.focus({preventScroll:true});});
-get('sound').onclick=()=>{unlock();muted=!muted;recordings.mute(muted);get('sound').setAttribute('aria-pressed',String(!muted));get('sound').innerHTML=muted?'✕ <span>БЕЗ ЗВУКА</span>':'♫ <span>ЗВУК</span>';};
+get('sound').onclick=()=>{unlock();if(!get('front').hidden&&!titleAudioEnabled){titleAudioEnabled=true;muted=false;titlePlayback();}else muted=!muted;recordings.mute(muted);get('sound').setAttribute('aria-pressed',String(!muted));get('sound').innerHTML=muted?'✕ <span>БЕЗ ЗВУКА</span>':'♫ <span>ЗВУК</span>';};
 get('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen?.();else enterFullscreen();};
 const keys={ArrowLeft:'ArrowLeft',ArrowRight:'ArrowRight',KeyJ:'j',Space:' '};
 const sendKey=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{bubbles:true,code,key:keys[code]}));
