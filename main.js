@@ -1,6 +1,6 @@
-import {mountTrainEncounter} from './train-encounter.js?v=stage-05';
-import {mountTrainEpilogue} from './train-epilogue.js?v=stage-05';
-import {createTeaFlow} from './tea-flow.js?v=stage-05';
+import {mountTrainEncounter} from './train-encounter.js?v=stage-05-scenes-1';
+import {mountTrainEpilogue} from './train-epilogue.js?v=stage-05-scenes-1';
+import {createTeaFlow} from './tea-flow.js?v=stage-05-scenes-1';
 import {createStreetAudio} from './street-audio.js?v=tea-02';
 import {createGame,CHINATOWN} from './gameplay.js?v=stage-05';
 import {createInput} from './input.js?v=chinatown-01';
@@ -19,7 +19,7 @@ function makeHeart(full){
  return svg;
 }
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
-const image=(f)=>{const a=new Image();a.src='assets/'+f+'?v=stage-05';return a;};
+const image=(f)=>{const a=new Image();if(/^(gi-|son-stage-)/.test(f))a.fetchPriority='high';a.src='assets/'+f+'?v=stage-05';return a;};
 const frames=Object.fromEntries(['chinatown-panorama','chinatown-railway','train-glass-icon','street-home','street-clock','street-port','street-tea','street-stone','porch-v3','bench-v3','bridge-v3','terrace-v3','workshop','clocks','garden','dock','dad-idle','dad-run','dad-jump','dad-punch','dad-power','dad-wave','dad-run0','dad-run1','dad-run2','dad-run3','dad-wind','dad-drink','dad-low-wind','dad-low-hit','dad-low-return','power-low-wind','power-low-hit','power-low-return','dad-high-wind','dad-high-hit','dad-high-return','power-high-wind','power-high-hit','power-high-return','son-idle','son-guard','son-win','son-idle-v4','son-guard-v4','son-win-v4','son-dash','son-vault','son-reel','son-idle-v5','son-guard-v5','son-win-v5','son-dash-v5','son-vault-v5','son-reel-v5','son-kf-guard','son-kf-kick','son-kf-palm','son-train-idle','son-train-guard','son-train-win','sister-idle','sister-win','brother-idle','brother-win','mum-idle','mum-win','robot','flyer','toolbox','teapot','table','mug','sparrer-idle','sparrer-guard','sparrer-strike','sparrer-recover','sparrer-reel','sparrer-down','son-stage-idle','son-stage-guard','son-stage-leap','son-stage-kick','son-stage-recover','son-stage-surrender','gi-dad-drink','gi-dad-high-hit','gi-dad-high-return','gi-dad-high-wind','gi-dad-idle','gi-dad-jump','gi-dad-low-hit','gi-dad-low-return','gi-dad-low-wind','gi-dad-power','gi-dad-punch','gi-dad-run','gi-dad-run0','gi-dad-run1','gi-dad-run2','gi-dad-run3','gi-dad-stand','gi-dad-walk0','gi-dad-walk1','gi-dad-walk2','gi-dad-walk3','gi-dad-wave','gi-dad-wind','gi-power-high-hit','gi-power-high-return','gi-power-high-wind','gi-power-low-hit','gi-power-low-return','gi-power-low-wind',...['b','c'].flatMap(variant=>['idle','guard','strike','recover','reel','down'].map(pose=>'sparrer-'+variant+'-'+pose))].map(n=>[n,image(n+'.webp')]));
 function ready(im){return im?.complete&&im.naturalWidth;}
 function rect(x,y,w,h,fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h);}
@@ -39,14 +39,18 @@ const sceneAudio=key=>{
  else if(/tin|lid|set/.test(key))recordings.cue('kettle',{volume:.48});
  else if(/paper|note|notice/.test(key))recordings.cue('notice');
 };
+const robeArt=Object.entries(frames).filter(([name])=>name.startsWith('gi-')||name.startsWith('son-stage-')).map(([,im])=>im);
+function readyRobes(){return Promise.allSettled(robeArt.map(im=>im.naturalWidth?Promise.resolve():im.decode()));}
 function removeOverlays(){get('modal').hidden=true;get('toast').classList.remove('show');}
 const encounterFlow=createTeaFlow({
+ host:get('stage'),extraReady:readyRobes,
  mount:()=>mountTrainEncounter(get('stage'),{onCue:sceneAudio}),
  hideReplay:removeOverlays,
  showReplay:()=>{loop.beginBossFight();c.focus({preventScroll:true});},
  resetActions:()=>raw.clearActionEdges?.()
 });
 const teaFlow=createTeaFlow({
+ host:get('stage'),
  mount:()=>mountTrainEpilogue(get('stage'),{onCue:sceneAudio}),
  hideReplay:removeOverlays,
  showReplay:()=>{setModal(statePhase());get('resume').focus({preventScroll:true});},
@@ -407,7 +411,7 @@ function render(time){
 function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch{}}if(ac?.state==='suspended')ac.resume().catch(()=>{});recordings.prepare();}
 function start(){
  if(active||starting)return;
- starting=true;unlock();teaFlow.warm().catch(()=>{});encounterFlow.warm().catch(()=>{});raw.clear?.();get('front').hidden=true;
+ starting=true;unlock();teaFlow.warm().catch(()=>{});encounterFlow.warm().catch(()=>{});readyRobes();raw.clear?.();get('front').hidden=true;
  intro.play({onDone:info=>{
   loadingChapter=true;get('level-card').hidden=false;
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));

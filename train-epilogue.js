@@ -8,7 +8,7 @@ export function mountTrainEpilogue(host,{onCue}={}){
  scene.innerHTML='<canvas aria-hidden="true" width="'+W+'" height="'+H+'"></canvas><p class="train-dialogue" aria-hidden="true" hidden></p><span class="train-reader" role="status"></span><button class="train-skip" type="button">Пропустить эпилог</button>';
  host.append(scene);
  const canvas=scene.querySelector('canvas'),ctx=canvas.getContext('2d'), btn=scene.querySelector('button'),say=scene.querySelector('p'),reader=scene.querySelector('span'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const art=Object.fromEntries(Object.entries(media).map(([k,v])=>{let img=new Image();img.src=AS+v;return [k,img]}));
+ const art=Object.fromEntries(Object.entries(media).map(([k,v])=>{let img=new Image();img.src=AS+v+'?v=stage-05-scenes-1';return [k,img]}));
  let running=false, raf=0, elapsed=0, callback=null, lastBeat='', start=0, cue=0;
  const cues=[[620,'clock'],[1620,'clock'],[4210,'glass-set'],[6480,'tin-grasp'],[8180,'tin-open'],[15200,'note']];
  function draw(k,...a){const im=art[k];if(im?.complete&&im?.naturalWidth)ctx.drawImage(im,...a);}
@@ -121,5 +121,5 @@ export function mountTrainEpilogue(host,{onCue}={}){
         if(elapsed>=END)done(false);else raf=requestAnimationFrame(tick);};raf=requestAnimationFrame(tick);
  }
  btn.addEventListener('click',()=>done(true));
- return{ready:Promise.all(Object.values(art).map(im=>im.decode())),play,skip:()=>done(true),seek,section:scene,duration:END};
+ return{ready:()=>Promise.all(Object.values(art).map(im=>im.decode().catch(()=>{const u=new URL(im.src,location.href);u.searchParams.set('retry',Date.now().toString(36));im.src=u.href;return im.decode();}))),play,skip:()=>done(true),seek,section:scene,duration:END};
 }

@@ -1,4 +1,4 @@
-const asset=n=>new URL('assets/'+n+'.webp',import.meta.url).href;
+const asset=n=>new URL('assets/'+n+'.webp?v=stage-05-scenes-1',import.meta.url).href;
 const source=(n)=>asset('train-'+n);
 const steps=['train-dad-0','train-dad-1','train-dad-2','train-dad-3'];
 const labels={dad:'Так это мой подстаканник! Ты его забрал?',son:'Сначала допью. Потом покажу, чему научился в зале.'};
