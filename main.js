@@ -1,12 +1,12 @@
-import {createGame} from './gameplay.js';
-import {createInput} from './input.js';
-import {createCutscene} from './cutscene.js';
+import {createGame} from './gameplay.js?v=arcade-comic';
+import {createInput} from './input.js?v=arcade-comic';
+import {createCutscene} from './cutscene.js?v=arcade-comic';
 const get=id=>document.getElementById(id);
 const c=get('screen'),ctx=c.getContext('2d',{alpha:false}),W=1280,H=720,G=625;
 const intro=createCutscene({entryWalk:true,onCue:cutsceneSound});
 const D=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
-const image=(f)=>{const a=new Image();a.src='assets/'+f;return a;};
+const image=(f)=>{const a=new Image();a.src='assets/'+f+'?v=arcade-comic';return a;};
 const frames=Object.fromEntries(['street-home','street-clock','street-port','street-tea','street-stone','porch-v3','bench-v3','bridge-v3','terrace-v3','workshop','clocks','garden','dock','dad-idle','dad-run','dad-jump','dad-punch','dad-power','dad-wave','dad-run0','dad-run1','dad-run2','dad-run3','dad-wind','dad-drink','son-idle','son-guard','son-win','son-idle-v4','son-guard-v4','son-win-v4','sister-idle','sister-win','brother-idle','brother-win','mum-idle','mum-win','robot','flyer','toolbox','teapot','table','mug'].map(n=>[n,image(n+'.webp')]));
 function ready(im){return im?.complete&&im.naturalWidth;}
 function rect(x,y,w,h,fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h);}
@@ -250,12 +250,18 @@ function frame(timestamp){
  if(starting&&q.startPressed){intro.skip();q.startPressed=false;}
  if(active)loop.update(dt,q);updateHUD(q);render(now);requestAnimationFrame(frame);
 }
-get('play').addEventListener('click',start);
+function enterFullscreen(){
+ const surface=document.querySelector('.game-shell');
+ if(!document.fullscreenElement && typeof surface.requestFullscreen==='function'){
+  try{const task=surface.requestFullscreen();if(task?.catch)task.catch(()=>{});}catch{}
+ }
+}
+get('play').addEventListener('click',()=>{enterFullscreen();start();});
 get('pause').addEventListener('click',()=>{viaUI=true;c.focus({preventScroll:true});});
 get('resume').addEventListener('click',()=>{if(['complete','finished','victory','won','win'].includes(statePhase()))loop.reset();else viaUI=true;c.focus({preventScroll:true});});
 get('restart').addEventListener('click',()=>{loop.reset();c.focus({preventScroll:true});});
 get('sound').onclick=()=>{unlock();muted=!muted;get('sound').setAttribute('aria-pressed',String(!muted));get('sound').innerHTML=muted?'✕ <span>БЕЗ ЗВУКА</span>':'♫ <span>ЗВУК</span>';};
-get('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen?.();else get('stage').requestFullscreen?.()?.catch(()=>{});};
+get('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen?.();else enterFullscreen();};
 const keys={ArrowLeft:'ArrowLeft',ArrowRight:'ArrowRight',KeyJ:'j',Space:' '};
 const sendKey=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{bubbles:true,code,key:keys[code]}));
 for(const bt of get('touch').querySelectorAll('button')){

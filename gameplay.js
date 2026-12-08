@@ -79,15 +79,15 @@ export function createGame({ onEvent = () => {} }={}) {
   }
   function freshPlayer(x=170) {
     const street=s.level===0;
-    const w=street?72:64,h=street?158:132;
-    return {x,y:FLOOR,vx:0,vy:0,w,h,baseW:w,baseH:h,powerW:street?94:76,powerH:street?186:165,face:1,facing:1,
+    const w=street?72:64,h=street?170:132;
+    return {x,y:FLOOR,vx:0,vy:0,w,h,baseW:w,baseH:h,powerW:street?94:76,powerH:street?198:165,face:1,facing:1,
       hp:5,maxHp:5,grounded:true,coyote:0.105,buffer:0,jumpAge:0,airtime:0,gait:0,walkPhase:0,
       pose:'idle',attack:null,wind:0,stun:0,invul:0,charge:0,power:0,maxPower:MUG_DURATION,
       powered:false,flash:0,combo:0,punchBuffer:0,checkpoint:x,squash:0,landed:0};
   }
   function freshBoss() {
     const l=LEVELS[s.level];
-    return {kind:l.boss,x:3560,y:FLOOR,w:l.boss==='brother'?91:77,h:l.boss==='son'?150:l.boss==='brother'?142:134,vx:0,vy:0,hp:l.hp,maxHp:l.hp,
+    return {kind:l.boss,x:3560,y:FLOOR,w:l.boss==='brother'?91:77,h:l.boss==='son'?161:l.boss==='brother'?142:134,vx:0,vy:0,hp:l.hp,maxHp:l.hp,
       facing:-1,face:-1,mode:'standby',timer:0,phase:0,active:false,surrendered:false,downTime:0,
       pattern:'',pose:'idle',openingHits:0,flash:0,grounded:true,hitThis:false,hazardMade:false};
   }
@@ -228,7 +228,7 @@ export function createGame({ onEvent = () => {} }={}) {
     const canControl=p.stun<=0&&p.charge<=0&&!s.finished;
     if(canControl){
       if(p.buffer>0&&p.coyote>0){
-        p.buffer=p.coyote=0;p.vy=p.powered?-1070:-1000;p.grounded=false;p.jumpAge=0;p.squash=-.12;
+        p.buffer=p.coyote=0;p.vy=s.level===0?(p.powered?-770:-735):(p.powered?-1070:-1000);p.grounded=false;p.jumpAge=0;p.squash=-.12;
         burst(p.x,p.y-4,9,'dust');emit('jump',{x:p.x,y:p.y,powered:p.powered});
       }
       const move=clamp(Number(input.move)||0,-1,1);

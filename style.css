@@ -28,3 +28,6 @@ body{display:block;padding:0;background:#101b24}
 .papa-cutscene{z-index:24}
 @media (orientation:portrait) and (hover:none){.stage{width:100vw;height:56.25vw}.guide{font-size:.55rem}.touch{bottom:5vh}.mast{top:1rem}}
 @media(max-height:500px){.guide{padding:.25rem .4rem}.mast{top:.25rem}.mast button{min-height:25px;padding:.2rem}.hud #pause{margin-top:1.65rem}}
+.game-shell:fullscreen{width:100vw;height:100dvh;background:#101b24}
+.game-shell:fullscreen .stage{width:min(100vw,177.78dvh);height:min(100dvh,56.25vw)}
+.game-shell:fullscreen .mast,.game-shell:fullscreen .guide,.game-shell:fullscreen .touch{position:absolute}

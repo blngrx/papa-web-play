@@ -1,4 +1,4 @@
-const asset = name => new URL('./assets/'+name+'.webp', import.meta.url).href;
+const asset = name => new URL('./assets/'+name+'.webp?v=arcade-comic', import.meta.url).href;
 const duration=10400;
 const cues=[
  [300,'clock'],[630,'foot'],[1120,'foot'],[1460,'clock'],[1630,'foot'],[2120,'foot'],[2510,'clock'],[2620,'foot'],
@@ -49,17 +49,17 @@ export function createCutscene(options={}){
     }
     const p=smooth(progress);
     if(!reduce.matches){
-      const pan=idx===0?[4-7*p,1.3*p,1.14+p*.055]:idx===1?[-2.1*p,-.4*p,1.025+p*.13]:idx===2?[1.1*(1-p),-2.2*p,1.02+p*.085]:[1.1*p,-2.2*p,1.025+.115*p];
+      const pan=idx===0?[4-7*p,1.3*p,1.14+p*.055]:idx===1?[-2.1*p,-.4*p,1.025+p*.13]:idx===2?[1.1*(1-p),-1.6*p,1.005+p*.04]:[1.1*p,-2.2*p,1.025+.115*p];
       shot.plate.style.transform='translate('+pan[0]+'%,'+pan[1]+'%) scale('+pan[2]+')';
       if(idx===0&&options.entryWalk){
-        const travel=Math.min(1,progress/.88), pos=5+travel*43;
+        const travel=Math.min(1,progress/.88), pos=1+travel*28;
         walker.style.setProperty('--along',pos+'%');
         walker.style.setProperty('--bounce',(-Math.abs(Math.sin(elapsed*.016))*1.6)+'cqh');
-        const pose=Math.floor(elapsed/122)%4;
+        const pose=travel>=1?1:Math.floor(elapsed/122)%4;
         if(pose!==previous){if(poses[pose].naturalWidth)hero.src=poses[pose].src;previous=pose;}
       }
     }else{
-      shot.plate.style.transform='none';walker.style.setProperty('--along','39%');walker.style.setProperty('--bounce','0px');
+      shot.plate.style.transform='none';walker.style.setProperty('--along','26%');walker.style.setProperty('--bounce','0px');
       if(poses[0].naturalWidth)hero.src=poses[0].src;
     }
     if(elapsed>=duration){finish();return;}
