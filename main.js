@@ -1,3 +1,4 @@
+import {mountFilm} from './film-scene.js?v=film-06';
 import {mountTrainEncounter} from './train-encounter.js?v=stage-05';
 import {mountTrainEpilogue} from './train-epilogue.js?v=stage-05';
 import {createTeaFlow} from './tea-flow.js?v=stage-05';
@@ -7,7 +8,7 @@ import {createInput} from './input.js?v=chinatown-01';
 import {createCutscene} from './cutscene.js?v=stage-05';
 const get=id=>document.getElementById(id);
 const c=get('screen'),ctx=c.getContext('2d',{alpha:false}),W=1280,H=720,G=625;
-const intro=createCutscene({entryWalk:true,onCue:cutsceneSound});
+
 const D=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const heartsMask='M2 0H6V1H8V0H12V1H13V2H14V6H13V7H12V8H11V9H10V10H9V11H8V12H6V11H5V10H4V9H3V8H2V7H1V6H0V2H1V1H2Z';
 function makeHeart(full){
@@ -39,15 +40,28 @@ const sceneAudio=key=>{
  else if(/tin|lid|set/.test(key))recordings.cue('kettle',{volume:.48});
  else if(/paper|note|notice/.test(key))recordings.cue('notice');
 };
+const films={
+ opening:{label:'Папа и пропавшая кружка',skipLabel:'Пропустить вступление',poster:'study-entry-plate.webp',direction:'left',ad:'Папа ставит чайник и замечает, что его стакан пропал.',legacy:()=>createCutscene({entryWalk:true,onCue:cutsceneSound})},
+ encounter:{label:'Встреча в чайной',skipLabel:'К поединку',poster:'train-wide.webp',ad:'Сын пьёт чай из папиного подстаканника и предлагает поединок.',legacy:()=>mountTrainEncounter(get('stage'),{onCue:sceneAudio})},
+ epilogue:{label:'Папа возвращается домой',skipLabel:'Пропустить эпилог',poster:'ep2-study-wide.webp',ad:'Папа открывает пустую коробку для чая и находит записку от дочери.',legacy:()=>mountTrainEpilogue(get('stage'),{onCue:sceneAudio})}
+};
+const mountedFilms=[];
+function film(kind){
+ const spec=films[kind];
+ const result=mountFilm(get('stage'),{...spec,kind,poster:'assets/'+spec.poster,filename:'assets/films/'+kind+'.mp4?v=film-06',muted:()=>muted});
+ mountedFilms.push(result);
+ return result;
+}
+const intro=film('opening');
 function removeOverlays(){get('modal').hidden=true;get('toast').classList.remove('show');}
 const encounterFlow=createTeaFlow({
- mount:()=>mountTrainEncounter(get('stage'),{onCue:sceneAudio}),
+ mount:()=>film('encounter'),
  hideReplay:removeOverlays,
  showReplay:()=>{loop.beginBossFight();c.focus({preventScroll:true});},
  resetActions:()=>raw.clearActionEdges?.()
 });
 const teaFlow=createTeaFlow({
- mount:()=>mountTrainEpilogue(get('stage'),{onCue:sceneAudio}),
+ mount:()=>film('epilogue'),
  hideReplay:removeOverlays,
  showReplay:()=>{setModal(statePhase());get('resume').focus({preventScroll:true});},
  resetActions:()=>raw.clearActionEdges?.()
@@ -470,7 +484,7 @@ get('play').addEventListener('click',()=>{enterFullscreen();start();});
 get('pause').addEventListener('click',()=>{viaUI=true;c.focus({preventScroll:true});});
 get('resume').addEventListener('click',()=>{if(['complete','finished','victory','won','win'].includes(statePhase()))loop.reset();else viaUI=true;c.focus({preventScroll:true});});
 get('restart').addEventListener('click',()=>{loop.reset();c.focus({preventScroll:true});});
-get('sound').onclick=()=>{unlock();muted=!muted;recordings.mute(muted);get('sound').setAttribute('aria-pressed',String(!muted));get('sound').innerHTML=muted?'✕ <span>БЕЗ ЗВУКА</span>':'♫ <span>ЗВУК</span>';};
+get('sound').onclick=()=>{unlock();muted=!muted;recordings.mute(muted);mountedFilms.forEach(item=>item.setMuted(muted));get('sound').setAttribute('aria-pressed',String(!muted));get('sound').innerHTML=muted?'✕ <span>БЕЗ ЗВУКА</span>':'♫ <span>ЗВУК</span>';};
 get('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen?.();else enterFullscreen();};
 const keys={ArrowLeft:'ArrowLeft',ArrowRight:'ArrowRight',KeyJ:'j',Space:' '};
 const sendKey=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{bubbles:true,code,key:keys[code]}));
