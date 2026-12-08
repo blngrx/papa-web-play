@@ -59,3 +59,21 @@
 /* Gameplay instructions conflict with the skip control until control passes to Dad. */
 .game-shell:has(.cinema[data-game-intro]:not([hidden])) .guide{visibility:hidden}
 .cinema[data-game-intro] .cina-skip{left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}
+
+/* Motion QA: never let an active child escape a hidden shot. */
+.cina-room{display:none}
+.cina-room.on{display:block}
+.cina-sitting{position:absolute;bottom:22.3%;width:26%;height:62%;object-fit:contain;object-position:center bottom;image-rendering:pixelated}
+.cina-chair-foreground{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;image-rendering:pixelated;pointer-events:none;
+ clip-path:polygon(64.2% 63.7%,66% 57.1%,68% 53.6%,76.3% 56.3%,76.3% 59%,68.7% 56.2%,67% 60.5%,66% 71%,64.8% 71.4%)}
+.cina-clock{position:absolute;inset:0;pointer-events:none}
+.cina-clock-erase{position:absolute;left:4.7%;top:27.5%;width:5.7%;height:14.6%;background:#f1dfb5;
+ clip-path:polygon(18% 0,85% 0,83% 40%,100% 58%,100% 89%,76% 100%,22% 100%,0 87%,0 57%,17% 39%)}
+.cina-pendulum{position:absolute;left:4.8%;width:5.5%;top:25.6%;height:16%;transform-origin:50% 4%;overflow:visible}
+.cina-caption[data-side="face"]{font-size:clamp(.65rem,2.4cqw,1.9rem);min-width:0;max-width:45%;padding:.46em .58em}
+@media(max-width:500px){
+ .cina-caption[data-side="face"]{font-size:clamp(.62rem,2.5cqw,1.2rem);min-width:0;max-width:48%}
+}
+/* Only the near armrest lip occludes the actor; preserve both knees and hips. */
+.cina-chair-foreground{clip-path:polygon(63.7% 66.8%,64.8% 65.2%,67% 65.4%,67.5% 66.6%,65.9% 67.7%,65.1% 72%,64.3% 72.1%)}
+.cina-clock-erase{left:4.55%;width:6.1%;height:15.2%;clip-path:polygon(12% 0,87% 0,87% 39%,100% 58%,100% 92%,80% 100%,19% 100%,0 87%,0 55%,14% 38%)}

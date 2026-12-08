@@ -32,3 +32,6 @@
 /* Floor remains locked. A standing Dad's eyes sit above a seated Son's. */
 .train-walker{height:67%}
 .train-close-son{height:98%;top:4%}
+
+/* Hold his eye-line above the tabletop without oversizing the seated body. */
+.train-close-son{height:79%;width:52%;right:4%;top:12%;bottom:auto}

@@ -12,3 +12,16 @@ All selected recordings are [CC0 1.0](https://creativecommons.org/publicdomain/z
 | notice.mp3 | [slideCard00 — SilverDubloons](https://freesound.org/people/SilverDubloons/sounds/817575/) | Quiet paper contact for the notice. |
 | two-cups.mp3 | [teacup set down — nikerk](https://freesound.org/people/nikerk/sounds/764772/) and [Ceramic Lid — FishPlinko](https://freesound.org/people/FishPlinko/sounds/756421/) | Two distinct quiet ceramic contacts separated by ~0.78s; no finish fanfare. |
 | market.mp3 | [urbanmarket2 — kayaker25](https://freesound.org/people/kayaker25/sounds/849935/) | Actual outdoor fair, not claimed to be Chinatown field tape. Source describes a diffuse crowd with no clearly intelligible speech. Crossfaded 16-second loop, further low-passed at 2.05kHz. |
+
+
+# Son boss: recorded movement and kick Foley
+All selected originals are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used public HQ source copies, trimmed and levelled; no generated sound, speech, or music.
+
+| Game cue | Asset | Source and edit |
+|---|---|---|
+| Tense stance | boss-stance.mp3, .370 s | [footsteps low shoes — Yuval](https://freesound.org/people/Yuval/sounds/209811/), shift of weight; [slideCard00 — SilverDubloons](https://freesound.org/people/SilverDubloons/sounds/817575/), low-level rustle. |
+| Launch | boss-launch.mp3, .370 s | [Plucking an Elastic Band — dsebeste](https://freesound.org/people/dsebeste/sounds/355041/), sharper whip/swish; layered with actual [footsteps low shoes — Yuval](https://freesound.org/people/Yuval/sounds/209811/) for the push-off. |
+| First, second and third kick | boss-kick-1/2/3.mp3, .210/.210/.225 s | [Hits & Fight - Punching — Vrymaa](https://freesound.org/people/Vrymaa/sounds/753427/), three different impacts with increasing weight. |
+| Landing | boss-landing.mp3, .360 s | [footsteps low shoes — Yuval](https://freesound.org/people/Yuval/sounds/209811/) foot plant, reinforced with a low cut from [Hits & Fight - Punching — Vrymaa](https://freesound.org/people/Vrymaa/sounds/753427/). |
+
+Trigger each stem on its matching animation event. Default test only: stance .00, launch .52, kicks .70/.92/1.14, landing 1.38. Main game should not use this sample timing independently of animation. Decode checked a full pass with FFmpeg on all six final assets.

@@ -1,11 +1,11 @@
 const asset=n=>new URL('assets/'+n+'.webp',import.meta.url).href;
 const source=(n)=>asset('train-'+n);
 const steps=['train-dad-0','train-dad-1','train-dad-2','train-dad-3'];
-const labels={dad:'Так это мой подстаканник! Ты его забрал?',son:'Сначала допью. А потом посмотрим.'};
-export const TRAIN_TIMING={son:2400,glass:4200,recognise:5700,reply:8500,end:11400};
+const labels={dad:'Так это мой подстаканник! Ты его забрал?',son:'Сначала допью. Потом покажу, чему научился в зале.'};
+export const TRAIN_TIMING={son:2800,glass:5600,recognise:7400,reply:10300,end:15900};
 const fraction=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
 const ease=x=>x*x*(3-2*x);
-const cues=[[340,'step'],[720,'step'],[1100,'step'],[1480,'step'],[1980,'step'],[3380,'sip'],[4880,'cup'],[5950,'recognise']];
+const cues=[[340,'step'],[720,'step'],[1100,'step'],[1480,'step'],[1980,'step'],[4050,'sip'],[6350,'cup'],[7810,'recognise']];
 export function mountTrainEncounter(host,{onCue,captions=true}={}){
  if(!host)throw new Error('Train encounter needs a display stage');
  const root=document.createElement('section');root.className='train-encounter';root.hidden=true;
@@ -35,7 +35,7 @@ export function mountTrainEncounter(host,{onCue,captions=true}={}){
   t=Math.max(0,Math.min(ms,TRAIN_TIMING.end));const less=reduced.matches;
   const shot=t>=TRAIN_TIMING.reply?'close':t>=TRAIN_TIMING.recognise?'dad':t>=TRAIN_TIMING.glass?'glass':t>=TRAIN_TIMING.son?'close':'wide';
   if(shot!==lastShot){[wide,close,glass,dad].forEach(r=>r.classList.toggle('on',r.dataset.trainRoom===shot));lastShot=shot;root.dataset.shot=shot;}
-  const pose=shot==='wide'?(less?0:t<1430?0:1):shot==='close'&&t<TRAIN_TIMING.glass?(less?1:t<3450?1:2):2;
+  const pose=shot==='wide'?(less?0:t<1710?0:1):shot==='close'&&t<TRAIN_TIMING.glass?(less?1:t<4750?1:2):2;
   setPose(pose);
   if(shot==='wide'){
     const q=less?1:fraction(t,300,2210);
@@ -50,7 +50,7 @@ export function mountTrainEncounter(host,{onCue,captions=true}={}){
     const text=labels[who], lead=(who==='dad'?TRAIN_TIMING.recognise:TRAIN_TIMING.reply)+360;
     bubble.dataset.speaker=who;bubble.textContent=less?text:text.slice(0,Math.floor((t-lead)/35)+1);
   }
-  const blackout=less?0:ease(fraction(t,11030,11400));
+  const blackout=less?0:ease(fraction(t,15320,15900));
   root.style.setProperty('--train-blackout',String(blackout));
  }
  function finish(skipped=true){

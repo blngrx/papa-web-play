@@ -45,12 +45,12 @@ const routeHints=[
 ];
 const workshopBeats = [
  {x:0,id:'learn',objective:'Move right. J to punch. Jump is optional.'},
- {x:422,id:'punch',objective:'The tea-house club invites you to a friendly spar.'},
- {x:1210,id:'workshop',objective:'Two club partners. Spar with them one at a time.'},
+ {x:422,id:'punch',objective:'Friendly sparring is optional.'},
+ {x:1210,id:'workshop',objective:'Spar or keep walking.'},
  {x:1940,id:'mug',objective:'Want a power-up? Press J by the mug.'},
- {x:2220,id:'brawl',objective:'Finish the market sparring round.'},
- {x:3090,id:'alley',objective:'Spar with the club partners in the side alley.'},
- {x:3880,id:'night-market',objective:'One last club round before the tea house.'},
+ {x:2220,id:'brawl',objective:'Follow the market toward the tea house.'},
+ {x:3090,id:'alley',objective:'Walk through the side alley.'},
+ {x:3880,id:'night-market',objective:'The night market leads to the tea house.'},
  {x:4500,id:'arena',objective:'The tea house is just ahead.'},
 ];
 const stageNames=['route','route','route','route','boss','surrender','intermission'];
@@ -72,7 +72,7 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     elapsed: 0, realTime: 0, started: false, paused: false, finished: false,
     hitstop:0, shake:0, pulse:0, impact:null, feedback: null, batteries:0, checkpoints: [],
     bossEncounterPending:false,bossEncounterPlayed:false, tea: {x: CHINATOWN.teaX, y:FLOOR, visible:false}, gate: {x:CHINATOWN.gateX, active:false},
-    exit: {x:CHINATOWN.exitX, active: true}, deaths:0,
+    exit: {x:CHINATOWN.exitX, active: false}, deaths:0,
   };
   let acc=0, jumpEdge=false,punchEdge=false,startEdge=false, lastInput = {}, prng;
   function emit(type, payload={}) { onEvent(type, {...payload, level:s.level, levelId:s.levelId, stage:s.stage, t:s.elapsed}); }
@@ -99,17 +99,17 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
   }
   function loadLevel(index, keepStarted=false) {
     const l=LEVELS[index];
-    s.streetWaves=l.waves?{index:0,total:l.waves.length,remaining:1,gateX:l.waves[0].gate,gateTop:235,mode:'approach'}:null;
+    s.streetWaves=null;
     s.level=index;s.levelId=l.id;s.levelTitle=l.title;s.routeMarkers=(l.markers??[]).map(o=>({...o}));s.beat=index===0?'learn':'';s.player=freshPlayer();s.platforms=levelPlatforms(l);
     s.foes=l.enemies.map((x,i)=>({kind:l.enemy,x,id:i,home:x,rest:i%2?70:55,hp:l.enemy==='toolbox'||(index===0&&[4,8].includes(i))?2:1,pace:l.speed,variant:l.rivals?.[i]??'a',
-      wave:l.waves?l.waves.findIndex(w=>x>=w.start&&x<w.gate):null,active:index!==0,dormant:index===0,
+      wave:l.waves?l.waves.findIndex(w=>x>=w.start&&x<w.gate):null,active:true,dormant:false,
       y:FLOOR,w:l.enemy==='toolbox'?84:67,h:l.enemy==='sparrer'?({a:145,b:151,c:157}[l.rivals?.[i]]??145):l.enemy==='toolbox'?77:72,vx:0,vy:0,alive:true,dead:false,
       face:i%2?1:-1,facing:i%2?1:-1,stun:0,flash:0,phase:i*.7,telegraph:0,mode:'patrol',sparTimer:0}));
     s.snacks={tea:0,bun:0};s.pickups=levelBatteries(l).map((o,i)=>({...o,id:i,kind:'battery',taken:false,w:21,h:32}));
     s.mug={x:l.mug[0],y:l.mug[1],w:58,h:58,taken:false,kind:'mug',manual:index===0,ready:false};
     s.boss=freshBoss();s.particles=[];s.hazards=[];s.cameraX=0;s.elapsed=0;s.realTime=0;
     s.started=keepStarted;s.paused=false;s.finished=false;s.hitstop=0;s.shake=0;s.pulse=0;s.impact=null;s.feedback=null;s.batteries=0;
-    s.checkpoints=[];s.mugRecovered=false;s.bossEncounterPending=false;s.bossEncounterPlayed=false;s.tea.visible=false;s.exit.active=true;s.gate.active=false;s.deaths=0;
+    s.checkpoints=[];s.mugRecovered=false;s.bossEncounterPending=false;s.bossEncounterPlayed=false;s.tea.visible=false;s.exit.active=false;s.gate.active=false;s.deaths=0;
     s.chapter=0;s.stage=stageNames[0];s.objective=index===0?workshopBeats[0].objective:routeHints[0];
     emit('levelStart',{title:l.title,enemy:l.enemy,boss:l.boss});
   }
@@ -172,7 +172,7 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     if(s.player.powered){s.player.w=s.player.powerW;s.player.h=s.player.powerH;}
     s.player.checkpoint=cp;
     s.cameraX=clamp(cp-400,0,LEVEL_W-VIEW_W);s.deaths++;
-    if(combat){s.boss=freshBoss();s.hazards=[];s.exit.active=true;s.gate.active=false; stage(3);}
+    if(combat){s.boss=freshBoss();s.hazards=[];s.exit.active=false;s.gate.active=false; stage(3);}
     announce('Back on your feet.', 'hurt',1.25);emit('respawn',{x:cp});
   }
   function hurt(src,reason) {
@@ -425,6 +425,36 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     s.hazards.push(projectile);burst(b.x,b.y-(floor?0:80),floor?17:11,floor?'dust':'steam',b.facing);
     emit('bossHazard',{...projectile,pattern:b.pattern});
   }
+  function sonBoss(dt,p,b){
+    const distance=Math.abs(p.x-b.x);
+    const open=()=>{b.mode='approach';b.pose='run';b.timer=0;};
+    if(b.mode==='intro'){b.pose='idle';face(b,sign(p.x-b.x,b.facing));if(b.timer<=0)open();return;}
+    if(b.mode==='approach'){
+      b.pose='run';face(b,sign(p.x-b.x,b.facing));
+      if(distance>142){b.x=clamp(b.x+b.facing*Math.min(275*dt,Math.max(0,distance-133)),CHINATOWN.arenaLeft,CHINATOWN.arenaRight);return;}
+      b.pattern=b.phase%2?'dash':'flying-kicks';b.mode='windup';b.pose='windup';b.timer=b.pattern==='flying-kicks'?.63:.45;
+      b.laneStart=b.x;b.laneEnd=clamp(b.x+b.facing*(b.pattern==='flying-kicks'?285:236),CHINATOWN.arenaLeft,CHINATOWN.arenaRight);
+      b.attackDuration=b.pattern==='flying-kicks'?.59:.38;b.lastBeat=-1;b.hitThis=false;
+      emit('bossWarn',{x:b.x,y:b.y,boss:b.kind,pattern:b.pattern,laneStart:b.laneStart,laneEnd:b.laneEnd,duration:b.timer,beats:b.pattern==='flying-kicks'?3:1});return;
+    }
+    const cue={x:b.x,y:b.y,boss:b.kind,pattern:b.pattern,laneStart:b.laneStart,laneEnd:b.laneEnd};
+    if(b.mode==='windup'){
+      if(b.timer<=0){b.mode='attack';b.timer=b.attackDuration;b.pose=b.pattern==='flying-kicks'?'jump':'strike';emit('bossAttack',{...cue,duration:b.timer,beats:b.pattern==='flying-kicks'?3:1});}
+      return;
+    }
+    if(b.mode==='attack'){
+      const fly=b.pattern==='flying-kicks', t=clamp(1-b.timer/b.attackDuration,0,1);
+      b.x=lerp(b.laneStart,b.laneEnd,Math.min(1,t*1.12));b.y=FLOOR-(fly?Math.sin(Math.PI*t)*63:0);
+      const windows=fly?[[.12,.28],[.39,.55],[.66,.86]]:[[.22,.72]];
+      windows.forEach(([start,end],i)=>{
+        if(t>=start&&b.lastBeat<i){b.lastBeat=i;emit('bossBeat',{...cue,x:b.x,y:b.y,beat:i+1,beats:windows.length});}
+        if(t>=start&&t<=end&&!b.hitThis&&overlaps(p,{...b,x:b.x+b.facing*19,w:b.w+25,h:fly?112:145},0,-8)){b.hitThis=true;hurt(b.x,b.pattern);}
+      });
+      if(b.timer<=0){b.mode='recover';b.pose='recover';b.openingHits=0;b.vx=b.vy=0;b.y=FLOOR;b.timer=fly?1.38:1.10;emit('bossRecover',{...cue,x:b.x,duration:b.timer});}
+      return;
+    }
+    if((b.mode==='recover'||b.mode==='stagger')&&b.timer<=0){b.phase++;open();}
+  }
   function boss(dt) {
     const p=s.player,b=s.boss,cfg=battle[b.kind];
     if(!b.active||b.surrendered)return;
@@ -434,6 +464,7 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     }
     s.hazards=s.hazards.filter(h=>h.ttl>0&&h.x>CHINATOWN.gateX&&h.x<CHINATOWN.exitX+20);
     b.flash=Math.max(0,b.flash-dt);b.timer-=dt;
+    if(b.kind==='son'){sonBoss(dt,p,b);return;}
     const v=b.phase%2;
     if(b.mode==='intro'){
       b.pose='idle';face(b,sign(p.x-b.x,b.facing));
@@ -466,36 +497,9 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
       if(b.timer<=0){b.phase++;b.mode='approach';b.pose='idle';b.timer=.42;}
     }
   }
-  function street() {
-    const w=s.streetWaves,p=s.player;
-    if(!w||w.mode==='done')return;
-    if(w.mode==='clear'){
-      const next=w.index+1;
-      if(next>=w.total){w.mode='done';return;}
-      if(p.x<LEVELS[0].waves[next].start)return;
-      w.index=next;w.gateX=LEVELS[0].waves[next].gate;w.mode='approach';
-    }
-    const phase=LEVELS[0].waves[w.index];
-    if(w.mode==='approach'&&p.x>=phase.start){
-      const team=s.foes.filter(e=>e.wave===w.index&&!e.dead);
-      for(const e of team){e.dormant=false;e.active=true;}
-      w.remaining=team.length;w.mode='combat';
-      if(w.index>0)checkpoint(phase.start-120);
-      emit('waveStart',{index:w.index,total:w.total,remaining:w.remaining,x:phase.start,gateX:w.gateX});
-    }
-    if(w.mode==='combat'){
-      const prior=w.remaining;
-      w.remaining=s.foes.filter(e=>e.wave===w.index&&!e.dead).length;
-      if(prior!==w.remaining)emit('waveCount',{index:w.index,remaining:w.remaining});
-      if(w.remaining===0){
-        w.mode='clear';
-        burst(w.gateX,FLOOR-109,11,'dust');emit('waveClear',{index:w.index,total:w.total,gateX:w.gateX});
-      }
-    }
-  }
   function world(dt) {
     const p=s.player,l=LEVELS[s.level];
-    street();
+
     if(s.level===0&&s.chapter<4){
       const beat=workshopBeats.findLast(o=>p.x>=o.x);
       if(beat&&beat.id!==s.beat){
@@ -506,8 +510,8 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     if(p.x>810&&s.chapter<1)stage(1);
     if(p.x>1450&&s.chapter<2)stage(2);
     if(p.x>2330&&s.chapter<3)stage(3);
-    for(const x of l.safe)if(p.x>x+5&&p.y>565&&p.grounded) checkpoint(x);
-    if(p.x>CHINATOWN.encounterX&&s.chapter<=3&&!s.boss.surrendered&&!s.bossEncounterPending&&(!s.streetWaves||s.streetWaves.mode==='done')){
+    for(const x of (s.level===0?[1100,1960,2930,3670,4470]:l.safe))if(p.x>x+5&&p.y>565&&p.grounded) checkpoint(x);
+    if(p.x>CHINATOWN.encounterX&&s.chapter<=3&&!s.boss.surrendered&&!s.bossEncounterPending){
       checkpoint(CHINATOWN.encounterX-34);
       if(cinematicBoss&&!s.bossEncounterPlayed){
         p.vx=0;p.vy=0;p.attack=null;p.pose='idle';
@@ -530,7 +534,7 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     s.cameraX=lerp(s.cameraX,target,1-Math.exp(-dt*5.2));
   }
   function activateBossFight(){
-    s.gate.active=true;
+    s.gate.active=false;
     const b=s.boss;b.active=true;b.mode='intro';b.timer=1.14;b.pose='idle';
     stage(4);announce(LEVELS[s.level].text,'boss',2.45);emit('bossIntro',{x:b.x,y:b.y,boss:b.kind});
   }

@@ -1,10 +1,10 @@
-import {mountTrainEncounter} from './train-encounter.js?v=train-04';
-import {mountTrainEpilogue} from './train-epilogue.js?v=train-04';
-import {createTeaFlow} from './tea-flow.js?v=train-04';
+import {mountTrainEncounter} from './train-encounter.js?v=stage-05';
+import {mountTrainEpilogue} from './train-epilogue.js?v=stage-05';
+import {createTeaFlow} from './tea-flow.js?v=stage-05';
 import {createStreetAudio} from './street-audio.js?v=tea-02';
-import {createGame,CHINATOWN} from './gameplay.js?v=train-04';
+import {createGame,CHINATOWN} from './gameplay.js?v=stage-05';
 import {createInput} from './input.js?v=chinatown-01';
-import {createCutscene} from './cutscene.js?v=opening-calm-01';
+import {createCutscene} from './cutscene.js?v=stage-05';
 const get=id=>document.getElementById(id);
 const c=get('screen'),ctx=c.getContext('2d',{alpha:false}),W=1280,H=720,G=625;
 const intro=createCutscene({entryWalk:true,onCue:cutsceneSound});
@@ -19,19 +19,21 @@ function makeHeart(full){
  return svg;
 }
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
-const image=(f)=>{const a=new Image();a.src='assets/'+f+'?v=train-04';return a;};
-const frames=Object.fromEntries(['chinatown-panorama','chinatown-railway','train-glass-icon','street-home','street-clock','street-port','street-tea','street-stone','porch-v3','bench-v3','bridge-v3','terrace-v3','workshop','clocks','garden','dock','dad-idle','dad-run','dad-jump','dad-punch','dad-power','dad-wave','dad-run0','dad-run1','dad-run2','dad-run3','dad-wind','dad-drink','dad-low-wind','dad-low-hit','dad-low-return','power-low-wind','power-low-hit','power-low-return','dad-high-wind','dad-high-hit','dad-high-return','power-high-wind','power-high-hit','power-high-return','son-idle','son-guard','son-win','son-idle-v4','son-guard-v4','son-win-v4','son-dash','son-vault','son-reel','son-idle-v5','son-guard-v5','son-win-v5','son-dash-v5','son-vault-v5','son-reel-v5','son-kf-guard','son-kf-kick','son-kf-palm','son-train-idle','son-train-guard','son-train-win','sister-idle','sister-win','brother-idle','brother-win','mum-idle','mum-win','robot','flyer','toolbox','teapot','table','mug','sparrer-idle','sparrer-guard','sparrer-strike','sparrer-recover','sparrer-reel','sparrer-down',...['b','c'].flatMap(variant=>['idle','guard','strike','recover','reel','down'].map(pose=>'sparrer-'+variant+'-'+pose))].map(n=>[n,image(n+'.webp')]));
+const image=(f)=>{const a=new Image();a.src='assets/'+f+'?v=stage-05';return a;};
+const frames=Object.fromEntries(['chinatown-panorama','chinatown-railway','train-glass-icon','street-home','street-clock','street-port','street-tea','street-stone','porch-v3','bench-v3','bridge-v3','terrace-v3','workshop','clocks','garden','dock','dad-idle','dad-run','dad-jump','dad-punch','dad-power','dad-wave','dad-run0','dad-run1','dad-run2','dad-run3','dad-wind','dad-drink','dad-low-wind','dad-low-hit','dad-low-return','power-low-wind','power-low-hit','power-low-return','dad-high-wind','dad-high-hit','dad-high-return','power-high-wind','power-high-hit','power-high-return','son-idle','son-guard','son-win','son-idle-v4','son-guard-v4','son-win-v4','son-dash','son-vault','son-reel','son-idle-v5','son-guard-v5','son-win-v5','son-dash-v5','son-vault-v5','son-reel-v5','son-kf-guard','son-kf-kick','son-kf-palm','son-train-idle','son-train-guard','son-train-win','sister-idle','sister-win','brother-idle','brother-win','mum-idle','mum-win','robot','flyer','toolbox','teapot','table','mug','sparrer-idle','sparrer-guard','sparrer-strike','sparrer-recover','sparrer-reel','sparrer-down','son-stage-idle','son-stage-guard','son-stage-leap','son-stage-kick','son-stage-recover','son-stage-surrender','gi-dad-drink','gi-dad-high-hit','gi-dad-high-return','gi-dad-high-wind','gi-dad-idle','gi-dad-jump','gi-dad-low-hit','gi-dad-low-return','gi-dad-low-wind','gi-dad-power','gi-dad-punch','gi-dad-run','gi-dad-run0','gi-dad-run1','gi-dad-run2','gi-dad-run3','gi-dad-stand','gi-dad-walk0','gi-dad-walk1','gi-dad-walk2','gi-dad-walk3','gi-dad-wave','gi-dad-wind','gi-power-high-hit','gi-power-high-return','gi-power-high-wind','gi-power-low-hit','gi-power-low-return','gi-power-low-wind',...['b','c'].flatMap(variant=>['idle','guard','strike','recover','reel','down'].map(pose=>'sparrer-'+variant+'-'+pose))].map(n=>[n,image(n+'.webp')]));
 function ready(im){return im?.complete&&im.naturalWidth;}
 function rect(x,y,w,h,fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h);}
 function poly(a,fill){ctx.beginPath();ctx.moveTo(a[0][0],a[0][1]);for(const pt of a.slice(1))ctx.lineTo(...pt);ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
 function line(a,stroke,w=1){ctx.beginPath();ctx.moveTo(a[0][0],a[0][1]);for(const pt of a.slice(1))ctx.lineTo(...pt);ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke();}
 function oval(x,y,rx,ry,col){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fillStyle=col;ctx.fill();}
+let bossWarning=null;
 let active=false,starting=false,loadingChapter=false,muted=false,flash=0,kick=0,entrance=0,now=0,last=0,acc=0,ac,timer,phase='';
 const recordings=createStreetAudio(Object.fromEntries(
- Object.entries({kettle:.76,mug:.72,'foot-a':.54,'foot-b':.54,chair:.61,punch:.66,hit:.72,hurt:.68,'heavy-hit':.75,pickup:.69,notice:.53,'two-cups':.81,market:.51})
+ Object.entries({'boss-stance':.86,'boss-launch':.94,'boss-kick-1':.88,'boss-kick-2':.92,'boss-kick-3':.94,'boss-landing':.84,kettle:.76,mug:.72,'foot-a':.54,'foot-b':.54,chair:.61,punch:.66,hit:.72,hurt:.68,'heavy-hit':.75,pickup:.69,notice:.53,'two-cups':.81,market:.51})
  .map(([name,gain])=>[name,{url:'assets/audio/'+name+'.mp3?v=tea-02',gain}])
 ),()=>ac);
 const sceneAudio=key=>{
+ if(key==='clock'){cutsceneSound('clock');return;}
  if(/mug|glass|cup|ceramic/.test(key))recordings.cue('mug',{volume:.72});
  else if(/step|foot/.test(key))recordings.cue('foot-a',{volume:.77});
  else if(/tin|lid|set/.test(key))recordings.cue('kettle',{volume:.48});
@@ -85,8 +87,16 @@ function cutsceneSound(key){
  const q=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();q.buffer=b;f.type='lowpass';f.frequency.value=hz;v.gain.value=vol;
  q.connect(f).connect(v).connect(ac.destination);q.start(t);
 }
-function event(type,detail){if(typeof type==='object'){detail=type;type=type.type;}if(type==='reset'){teaFlow.reset();encounterFlow.reset();}
+function event(type,detail){if(typeof type==='object'){detail=type;type=type.type;}if(type==='reset'){teaFlow.reset();encounterFlow.reset();bossWarning=null;}
  if(type==='bossEncounter'){encounterFlow.start();return;}
+ if(type==='bossWarn'){
+  bossWarning={left:Math.min(detail.laneStart??detail.x,detail.laneEnd??detail.x),right:Math.max(detail.laneStart??detail.x,detail.laneEnd??detail.x),x:detail.x,end:now+(detail.duration??.75)};
+  if(s?.level===0)recordings.cue('boss-stance');
+ }
+ if(type==='bossAttack')recordings.cue('boss-launch');
+ if(type==='bossBeat')recordings.cue('boss-kick-'+Math.max(1,Math.min(3,Number(detail.beat)||1)));
+ if(type==='bossRecover'){bossWarning=null;recordings.cue('boss-landing');}
+ if(type==='bossDefeat')bossWarning=null;
  if(type==='pickup'&&detail?.kind==='tea')toast(detail.healed?'ЧАЙ  +1 СЕРДЦЕ':'ЧАЙ  +1');
  if(type==='pickup'&&detail?.kind==='bun')toast('БАО  +1');
  const sample=type==='hit'&&detail?.boosted?'heavy-hit':type;if(type!=='finish'&&!recordings.cue(sample,{rate:type==='punch'&&detail?.low?0.94:1}))beep(type);if(type==='bossIntro'||type==='bossDefeat'){
@@ -221,7 +231,7 @@ const contactArt={
 // Pin the centroid of the soles to physics. Only the extension from the
 // forearm outwards is warped horizontally, not the planted body and feet.
 function strikePose(name,x,y,h,dir,tip){
- const im=frames[name],a=contactArt[name];
+ const im=ready(frames['gi-'+name])&&bossRobes()?frames['gi-'+name]:frames[name],a=contactArt[name];
  if(!ready(im)||!a||!tip)return false;
  const sw=im.naturalWidth,sh=im.naturalHeight,w=h*sw/sh,fy=Math.round(sh*a[1]);
  const off=(tip.x-x)*(dir>=0?1:-1),left=-w*a[2],dy=clamp(y-tip.y,8,h-8);
@@ -236,6 +246,7 @@ function strikePose(name,x,y,h,dir,tip){
  }
  ctx.restore();return true;
 }
+function bossRobes(){return Boolean(s?.level===0&&['boss','surrender'].includes(s.stage));}
 function actor(a,kind,time){
  if(!a||a.gone||(a.active===false&&kind!=='son'))return;
  const x=a.x,y=a.y,dir=a.facing??a.face??a.dir??1,vel=Number(a.vx)||0;let h=kind==='dad'?(a.h||132):kind==='son'?(a.h||133):(a.h||65);
@@ -256,6 +267,13 @@ function actor(a,kind,time){
   else if(kungfu&&ready(frames[kungfu]))f=kungfu;
   else if(alt&&ready(frames[alt+'-v5']))f=alt+'-v5';
   else if(alt&&ready(frames[alt]))f=alt;
+  const fly=a.pattern==='flying-kicks';
+  const attackT=clamp(1-a.timer/(a.attackDuration||1),0,1);
+  const accented=fly&&[[.12,.28],[.39,.55],[.66,.86]].some(([x0,x1])=>attackT>=x0&&attackT<=x1);
+  const pose=a.surrendered?'surrender':a.mode==='attack'?(fly?(accented?'kick':'leap'):'guard'):
+    a.mode==='windup'||(a.mode==='intro'&&a.timer<.47)?'guard':['recover','stagger'].includes(a.mode)?'recover':'idle';
+  const outfit='son-stage-'+pose;if(bossRobes()&&ready(frames[outfit]))f=outfit;
+
  }
  let poseAnchor=null;
  if(s.level===0&&kind==='dad'&&a.attack&&a.attack.tip){
@@ -290,12 +308,12 @@ function actor(a,kind,time){
  const authoredFace=enemyBoss||kind==='sparrer'?-dir:dir;
  const variant=f.startsWith('sparrer-')&&a.variant&&a.variant!=='a'?f.replace('sparrer-','sparrer-'+a.variant+'-'):null;
  if(variant&&ready(frames[variant]))f=variant;
- const npcAnchor={ 'sparrer-idle':.49,'sparrer-guard':.60,'sparrer-strike':.53,'sparrer-recover':.52,'sparrer-reel':.61, 'sparrer-b-idle':.51,'sparrer-b-guard':.54,'sparrer-b-strike':.47,'sparrer-b-recover':.48,'sparrer-b-reel':.48, 'sparrer-c-idle':.54,'sparrer-c-guard':.53,'sparrer-c-strike':.55,'sparrer-c-recover':.47,'sparrer-c-reel':.50 };
+ const npcAnchor={'son-stage-idle':.45,'son-stage-guard':.51,'son-stage-leap':.53,'son-stage-kick':.67,'son-stage-recover':.55,'son-stage-surrender':.51, 'sparrer-idle':.49,'sparrer-guard':.60,'sparrer-strike':.53,'sparrer-recover':.52,'sparrer-reel':.61, 'sparrer-b-idle':.51,'sparrer-b-guard':.54,'sparrer-b-strike':.47,'sparrer-b-recover':.48,'sparrer-b-reel':.48, 'sparrer-c-idle':.54,'sparrer-c-guard':.53,'sparrer-c-strike':.55,'sparrer-c-recover':.47,'sparrer-c-reel':.50 };
  const poseShift=enemyBoss&&(a.mode==='attack'||a.mode==='stagger')?(a.mode==='attack'?dir*.05:-dir*.088):0;
  const recoil=kind==='dad'&&a.attack?.phase==='recovery'?-.030*dir:0;
  const fixedActor=s.level===0&&a.attack?.tip&&a.attack?.phase==='strike';
  if(!fixedActor||!strikePose(f,x,y,h,dir,a.attack.tip))
-  sprite(f,x,y+step*1.1,h,authoredFace,{sway:fixedActor?0:step*.038+poseShift+recoil,anchor:poseAnchor??npcAnchor[f]??(kind==='dad'&&f==='dad-punch'?.39:.5)});
+  sprite(kind==='dad'&&bossRobes()&&ready(frames['gi-'+f])?'gi-'+f:f,x,y+step*1.1,h,authoredFace,{sway:fixedActor?0:step*.038+poseShift+recoil,anchor:poseAnchor??npcAnchor[f]??(kind==='dad'&&f==='dad-punch'?.39:.5)});
  ctx.globalAlpha=1;
  if(kind==='dad'&&attacking&& !['windup','recovery'].includes(atk)){
   const dx=dir>=0?1:-1,info=a.attack,tip=info?.tip||{x:x+106*dx,y:y-69};
@@ -319,18 +337,16 @@ function render(time){
  drawPanels(cam,time);ground(cam);
  ctx.save();ctx.translate(-cam,0);
  for(const p of s.platforms??[])platform(p);
- const wv=s.streetWaves;
- if(wv&&['approach','combat'].includes(wv.mode)&&wv.gateX-cam<W+40){
-  const x=wv.gateX,t=wv.gateTop,y=G,d=22;
-  const g=ctx.createLinearGradient(x-12,0,x+d+12,0);g.addColorStop(0,'#e3933600');g.addColorStop(.5,'#ffb34755');g.addColorStop(1,'#e3933600');
-  rect(x-12,t,d+24,y-t,g);
-  for(let i=0;i<5;i++){const u=x+i*5+1;
-   line([[u,t+6],[u,y-14]],i%2?'#542e31':'#ffb754ad',2);
-  }
-  rect(x-4,t,d+8,12,'#223749');rect(x-4,y-15,d+8,14,'#223749');
-  rect(x,t+3,d,4,'#ffca69');rect(x,y-7,d,4,'#ffca69');
+ if(bossWarning&&s.stage==='boss'&&bossWarning.end>=now&&s.boss?.mode==='windup'){
+   const x0=bossWarning.left,x1=bossWarning.right, k=clamp((bossWarning.end-now)*1.5,0,1);
+   const grad=ctx.createLinearGradient(0,G-28,0,G+10);
+   grad.addColorStop(0,'#e56a3900');grad.addColorStop(1,'#e46f40a1');
+   rect(x0,G-27,Math.max(40,x1-x0),30,grad);
+   line([[x0,G-4],[x1,G-4]],'#ffc99e',4);
+   for(let x=x0+16;x<x1-8;x+=36){
+    const y=G-12;line([[x-7,y+6],[x,y-1],[x+7,y+6]],k>.4?'#ffe09e':'#ff9b72',2);
+   }
  }
-
  for(const p of s.pickups??[])if(!p.collected&&!p.taken&&p.active!==false){
   const x=p.x,y=p.y+Math.sin(time*4+p.x/90)*(p.grounded?3:1);
   if(p.kind==='tea'||p.kind==='bun'){
@@ -376,7 +392,7 @@ function render(time){
   sprite(ready(frames['train-glass-icon'])?'train-glass-icon':'mug',x,y-75,53);
   for(let i=0;i<3;i++){const v=Math.sin(time*2+i);line([[x+i*6,y-100],[x+2+i*6+v*5,y-120-i*8]],'#ffecca8a',2);}
  }
- if(s.gate?.active){const x=s.gate.x;rect(x-8,292,16,G-292,'#41474c');for(let y=304;y<G;y+=11)rect(x-7,y,14,4,'#735849');}
+ 
  for(const a of s.hazards??[]){
   if(a.kind==='shockwave'){poly([[a.x-a.w/2,a.y],[a.x-a.w*.27,a.y-a.h*.72],[a.x,a.y-a.h],[a.x+a.w*.35,a.y-a.h*.55],[a.x+a.w/2,a.y]],'#85e1f3a5');line([[a.x-a.w*.46,a.y-4],[a.x,a.y-a.h*.65],[a.x+a.w*.46,a.y-5]],'#dceff5',2);}
   else{oval(a.x,a.y-a.h*.5,a.w*.49,a.h*.53,'#e3e7d48e');oval(a.x-9,a.y-a.h*.82,a.w*.27,a.h*.35,'#f8f2d896');}
@@ -421,7 +437,7 @@ function updateHUD(q){
  const pp=s.player||{},m=s.mug,done=s.boss?.defeated||s.boss?.surrendered;
  region.textContent=String((s.level||0)+1).padStart(2,'0')+' / '+levelNames[s.level||0];
  const pwr=pp.power||pp.powerTime||s.powerTime||0;
- objective.textContent=done?'Твой стакан на столе →':(pp.x||0)>CHINATOWN.gateX?'Выжди замах, затем ударь J':pwr||m?.collected||m?.taken?'Дойди до встречи →':'Найди стакан →';
+ objective.textContent=done?'Твой стакан на столе →':s.stage==='boss'?(s.boss?.mode==='recover'?'СЕЙЧАС: УДАР J':'УЙДИ С ЛИНИИ АТАКИ'):(pp.x||0)>CHINATOWN.gateX?'ЧАЙНАЯ ВПЕРЕДИ →':pwr||m?.collected||m?.taken?'Дойди до встречи →':'Найди стакан →';
  if(s.level===0&&s.chapter<4){
   const w=s.streetWaves;
   if(m?.ready)objective.textContent='J: выпить чай';
