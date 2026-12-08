@@ -7,10 +7,10 @@ const sign = (x, fallback=1) => Math.sign(x)||fallback;
 const P = (x,y,w,h,oneWay = false,skin='deck') => ({x,y,w,h,oneWay,skin});
 const LEVELS = [
   { id:'workshop', boss:'son', enemy:'kettle', title:'The Workshop', hp:6, pace:1,
-    pits:[[1040,1230],[2120,2310]], enemies:[705,1470,1830,2750],
-    ledges:[[363,545,181],[833,497,137],[1100,552,74],[1270,516,152],[1597,462,155],[1900,512,134],[2182,543,82],[2410,487,190],[2638,526,108]],
-    mug:[2520,435], speed:56, text:'“Show me what that mug can do, Dad.”', safe:[1255,2340],
-    markers:[{x:345,y:500,key:'jump'},{x:603,y:477,key:'punch'},{x:972,y:481,key:'gap'},{x:2386,y:430,key:'mug'},{x:2925,y:486,key:'boss'}] },
+    pits:[], ledges:[], enemies:[704,1495,1732,2495,2690],
+    waves:[{start:422,gate:1080},{start:1210,gate:1940},{start:2220,gate:2910}],
+    mug:[2055,572], speed:56, text:'“Show me what that mug can do, Dad.”', safe:[],
+    markers:[{x:395,y:480,key:'punch'},{x:2055,y:478,key:'mug'},{x:2962,y:486,key:'boss'}] },
   { id:'clocks', boss:'sister', enemy:'clock', title:'The Clock Corridor', hp:5, pace:1.04,
     pits:[[925,1115],[2145,2340]], enemies:[485,798,1305,1700,2510,2720],
     ledges:[[315,532,220],[615,467,215],[945,519,152],[1180,504,220],[1465,444,212],[1793,489,228],[2161,520,162],[2450,477,230]],
@@ -40,12 +40,12 @@ const routeHints=[
  'Tea is served. Press Start for the next chapter.',
 ];
 const workshopBeats = [
- {x:0,id:'learn',objective:'Try a little hop. Hold Jump to go higher.'},
- {x:535,id:'punch',objective:'One old kettle. Watch it wind up, then dodge or punch.'},
- {x:930,id:'bridge',objective:'Hold Jump across the gap. The middle ledge is a safe landing.'},
- {x:1320,id:'workshop',objective:'Cross the workshop. Stop the kettles or go over them.'},
- {x:2310,id:'mug',objective:'The useful-looking mug is on the shelf. Try it, or carry on.'},
- {x:2800,id:'arena',objective:'Meet your son. Jump over the dash, then punch when he stops.'},
+ {x:0,id:'learn',objective:'Move right. J to punch. Jump is optional.'},
+ {x:422,id:'punch',objective:'Stop the kettle to clear the way.'},
+ {x:1210,id:'workshop',objective:'Two more kettles. Hit them one at a time.'},
+ {x:1940,id:'mug',objective:'Want a power-up? Press J by the mug.'},
+ {x:2220,id:'brawl',objective:'Clear the last two kettles.'},
+ {x:2910,id:'arena',objective:'Wait for the son’s opening, then punch.'},
 ];
 const stageNames=['route','route','route','route','boss','surrender','intermission'];
 function levelPlatforms(level){
@@ -62,7 +62,7 @@ export function createGame({ onEvent = () => {} }={}) {
   const s = {
     player: null, platforms: [], foes: [], pickups: [], mug: null, boss: null, particles: [],
     viewport: {w: VIEW_W, h: VIEW_H}, levelWidth: LEVEL_W, floorY: FLOOR, cameraX: 0,
-    stage: stageNames[0], objective: routeHints[0], chapter:0, level:0, levelCount:LEVELS.length, levelId:LEVELS[0].id, levelTitle:LEVELS[0].title, routeMarkers:[], beat:'', hazards:[], campaignElapsed:0,
+    stage: stageNames[0], objective: routeHints[0], chapter:0, level:0, levelCount:LEVELS.length, levelId:LEVELS[0].id, levelTitle:LEVELS[0].title, routeMarkers:[], streetWaves:null, beat:'', hazards:[], campaignElapsed:0,
     elapsed: 0, realTime: 0, started: false, paused: false, finished: false,
     hitstop:0, shake:0, pulse:0, feedback: null, batteries:0, checkpoints: [],
     tea: {x: 3890, y:FLOOR, visible:false}, gate: {x:2880, active:false},
@@ -78,25 +78,29 @@ export function createGame({ onEvent = () => {} }={}) {
     emit('chapter',{chapter:n,objective:s.objective});
   }
   function freshPlayer(x=170) {
-    return {x,y:FLOOR,vx:0,vy:0,w:64,h:132,baseW:64,baseH:132,face:1,facing:1,
+    const street=s.level===0;
+    const w=street?72:64,h=street?158:132;
+    return {x,y:FLOOR,vx:0,vy:0,w,h,baseW:w,baseH:h,powerW:street?94:76,powerH:street?186:165,face:1,facing:1,
       hp:5,maxHp:5,grounded:true,coyote:0.105,buffer:0,jumpAge:0,airtime:0,gait:0,walkPhase:0,
       pose:'idle',attack:null,wind:0,stun:0,invul:0,charge:0,power:0,maxPower:MUG_DURATION,
       powered:false,flash:0,combo:0,punchBuffer:0,checkpoint:x,squash:0,landed:0};
   }
   function freshBoss() {
     const l=LEVELS[s.level];
-    return {kind:l.boss,x:3560,y:FLOOR,w:l.boss==='brother'?91:77,h:l.boss==='brother'?142:134,vx:0,vy:0,hp:l.hp,maxHp:l.hp,
+    return {kind:l.boss,x:3560,y:FLOOR,w:l.boss==='brother'?91:77,h:l.boss==='son'?150:l.boss==='brother'?142:134,vx:0,vy:0,hp:l.hp,maxHp:l.hp,
       facing:-1,face:-1,mode:'standby',timer:0,phase:0,active:false,surrendered:false,downTime:0,
       pattern:'',pose:'idle',openingHits:0,flash:0,grounded:true,hitThis:false,hazardMade:false};
   }
   function loadLevel(index, keepStarted=false) {
     const l=LEVELS[index];
+    s.streetWaves=l.waves?{index:0,total:l.waves.length,remaining:1,gateX:l.waves[0].gate,gateTop:235,mode:'approach'}:null;
     s.level=index;s.levelId=l.id;s.levelTitle=l.title;s.routeMarkers=(l.markers??[]).map(o=>({...o}));s.beat=index===0?'learn':'';s.player=freshPlayer();s.platforms=levelPlatforms(l);
     s.foes=l.enemies.map((x,i)=>({kind:l.enemy,x,id:i,home:x,rest:i%2?70:55,hp:l.enemy==='toolbox'||(index===0&&i===l.enemies.length-1)?2:1,pace:l.speed,
+      wave:index===0?(i===0?0:i<3?1:2):null,active:index!==0,dormant:index===0,
       y:FLOOR,w:l.enemy==='toolbox'?84:67,h:l.enemy==='toolbox'?77:72,vx:0,vy:0,alive:true,dead:false,
       face:i%2?1:-1,facing:i%2?1:-1,stun:0,flash:0,phase:i*.7,telegraph:0,mode:'patrol',kettleTimer:0}));
     s.pickups=levelBatteries(l).map((o,i)=>({...o,id:i,kind:'battery',taken:false,w:21,h:32}));
-    s.mug={x:l.mug[0],y:l.mug[1],w:58,h:58,taken:false,kind:'mug'};
+    s.mug={x:l.mug[0],y:l.mug[1],w:58,h:58,taken:false,kind:'mug',manual:index===0,ready:false};
     s.boss=freshBoss();s.particles=[];s.hazards=[];s.cameraX=0;s.elapsed=0;s.realTime=0;
     s.started=keepStarted;s.paused=false;s.finished=false;s.hitstop=0;s.shake=0;s.pulse=0;s.feedback=null;s.batteries=0;
     s.checkpoints=[];s.tea.visible=false;s.exit.active=true;s.gate.active=false;s.deaths=0;
@@ -125,6 +129,9 @@ export function createGame({ onEvent = () => {} }={}) {
     const walls=[];
     if(s.gate.active)walls.push(P(s.gate.x-9,270,18,FLOOR-270,false,'gate'));
     if(s.exit.active)walls.push(P(s.exit.x,270,18,FLOOR-270,false,'gate'));
+    const w=s.streetWaves;
+    if(w&&(w.mode==='approach'||w.mode==='combat'))walls.push(P(w.gateX,w.gateTop,22,FLOOR-w.gateTop,false,'wave'));
+
     return walls;
   }
   function sweepBody(a,dt,gravity,allowWalls=true) {
@@ -156,7 +163,7 @@ export function createGame({ onEvent = () => {} }={}) {
     const previous=s.player;
     s.player=freshPlayer(cp);s.player.invul=1.35;
     s.player.power=previous.power;s.player.powered=previous.power>0;
-    if(s.player.powered){s.player.w=76;s.player.h=165;}
+    if(s.player.powered){s.player.w=s.player.powerW;s.player.h=s.player.powerH;}
     s.player.checkpoint=cp;
     s.cameraX=clamp(cp-400,0,LEVEL_W-VIEW_W);s.deaths++;
     if(combat){s.boss=freshBoss();s.hazards=[];s.exit.active=true;s.gate.active=false; stage(3);}
@@ -171,15 +178,16 @@ export function createGame({ onEvent = () => {} }={}) {
     s.shake=.16;s.hitstop=.065;burst(p.x,p.y-70,11,'hurt');emit('hurt',{reason,x:p.x,y:p.y,hp:p.hp});
     announce('Ouch!', 'hurt', .65);
   }
-  function collect() {
+  function collect(pickupIntent) {
     const p=s.player;
     for(const b of s.pickups)if(!b.taken&&Math.abs(p.x-b.x)<p.w*.5+18 && b.y>=p.y-p.h-12 && b.y<=p.y+13){
       b.taken=true;s.batteries++;burst(b.x,b.y,8,'coin');emit('pickup',{kind:'battery',x:b.x,y:b.y,batteries:s.batteries});
       if(s.batteries%3===0 && p.hp<p.maxHp){p.hp++;announce('A spare battery. +1 heart', 'pickup');}
     }
     const m=s.mug;
-    if(!m.taken&&Math.abs(p.x-m.x)<p.w*.5+36 && m.y>=p.y-p.h-24 && m.y<=p.y+15){
-      m.taken=true;p.charge=.48;p.vx=0;p.flash=.4;p.attack=null;p.punchBuffer=0;
+    m.ready=!m.taken&&Math.abs(p.x-m.x)<p.w*.5+36&&m.y>=p.y-p.h-24&&m.y<=p.y+15;
+    if(m.ready&&(!m.manual||pickupIntent)){
+      m.taken=true;m.ready=false;p.charge=.48;p.vx=0;p.flash=.4;p.attack=null;p.punchBuffer=0;
       announce('It’s a mug. It’s a clock. It lights up.', 'power',2.4);
       emit('powerCharge',{x:m.x,y:m.y});burst(m.x,m.y,23,'power');
     }
@@ -189,7 +197,7 @@ export function createGame({ onEvent = () => {} }={}) {
     if(p.charge>0){
       p.charge=Math.max(0,p.charge-dt);
       if(!p.charge){
-        p.power=MUG_DURATION;p.powered=true;p.h=165;p.w=76;p.invul=.68;
+        p.power=MUG_DURATION;p.powered=true;p.h=p.powerH;p.w=p.powerW;p.invul=.68;
         s.pulse=.38;s.shake=.22;s.hitstop=.11;
         burst(p.x,p.y-80,38,'power');emit('powerStart',{x:p.x,y:p.y,timer:p.power});
       }
@@ -210,12 +218,12 @@ export function createGame({ onEvent = () => {} }={}) {
   }
   function hero(dt, input) {
     const p=s.player;
-    const preGround=p.grounded;
+    const preGround=p.grounded, pickupIntent=punchEdge;
     p.invul=Math.max(0,p.invul-dt);p.stun=Math.max(0,p.stun-dt);p.flash=Math.max(0,p.flash-dt);
     p.landed=Math.max(0,p.landed-dt);p.squash=approach(p.squash,0,3*dt);
     p.buffer=Math.max(0,p.buffer-dt);p.punchBuffer=Math.max(0,p.punchBuffer-dt);
     if(jumpEdge){p.buffer=.15;jumpEdge=false;}
-    if(punchEdge){p.punchBuffer=.18;punchEdge=false;}
+    if(punchEdge){if(!s.mug.manual||!s.mug.ready)p.punchBuffer=.18;punchEdge=false;}
     if(preGround)p.coyote=.105;else p.coyote=Math.max(0,p.coyote-dt);
     const canControl=p.stun<=0&&p.charge<=0&&!s.finished;
     if(canControl){
@@ -251,7 +259,7 @@ export function createGame({ onEvent = () => {} }={}) {
       else a.phase=a.age<a.windup?'windup':a.age<a.end?'strike':'recovery';
     }
     p.pose=p.charge>0?'drink':p.stun>0?'hurt':p.attack?p.attack.phase:!p.grounded?(p.vy<=0?'jump':'fall'):p.landed>0?'land':vel>32?'run':'idle';
-    collect();
+    collect(pickupIntent);
   }
   function kettle(e,p,dt) {
     const dist=Math.abs(p.x-e.x), look=sign(p.x-e.x,e.facing);
@@ -279,6 +287,7 @@ export function createGame({ onEvent = () => {} }={}) {
   function gadgets(dt) {
     const p=s.player;
     for(const e of s.foes){
+      if(e.dormant)continue;
       if(e.dead){
         e.ttl-=dt;e.vx=approach(e.vx,0,465*dt);e.vy+=960*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;
         continue;
@@ -303,6 +312,11 @@ export function createGame({ onEvent = () => {} }={}) {
       if(e.kind==='clock'&&!e.stun){e.x+=e.vx*dt;e.vy=0;}
       else sweepBody(e,dt,1800,false);
       if(e.y>730){e.y=FLOOR;e.x=e.home;e.vy=0;}
+      if(e.kind==='kettle'){
+        const end=LEVELS[0].waves[e.wave]?.gate??2900;
+        if(e.x>end-e.w*.5-10){e.x=end-e.w*.5-10;e.vx=0;}
+        if(e.x<e.home-195){e.x=e.home-195;e.vx=0;}
+      }
       if(e.stun<=0&&(e.kind!=='kettle'||e.mode==='rush')&&overlaps(p,e,-11,-5))hurt(e.x,e.kind);
     }
   }
@@ -314,7 +328,7 @@ export function createGame({ onEvent = () => {} }={}) {
       const dx=(e.x-p.x)*p.facing;
       return dx>=-e.w*.24 && dx<=reach+e.w*.5 && p.y>e.y-e.h-7 && p.y-p.h<e.y+9;
     };
-    for(const e of s.foes) if(!e.dead&&e.stun<=0&&!a.targets.has(e.id)&&hits(e)){
+    for(const e of s.foes) if(!e.dormant&&!e.dead&&e.stun<=0&&!a.targets.has(e.id)&&hits(e)){
       a.targets.add(e.id);e.hp-=a.boosted?2:1;e.flash=.22;e.stun=.3;
       if(e.kind==='kettle'){e.mode='recover';e.kettleTimer=.54;e.telegraph=0;}
       e.vx=p.facing*(a.boosted?635:355);e.vy=a.boosted?-395:-265;
@@ -386,8 +400,36 @@ export function createGame({ onEvent = () => {} }={}) {
       if(b.timer<=0){b.phase++;b.mode='approach';b.pose='idle';b.timer=.42;}
     }
   }
+  function street() {
+    const w=s.streetWaves,p=s.player;
+    if(!w||w.mode==='done')return;
+    if(w.mode==='clear'){
+      const next=w.index+1;
+      if(next>=w.total){w.mode='done';return;}
+      if(p.x<LEVELS[0].waves[next].start)return;
+      w.index=next;w.gateX=LEVELS[0].waves[next].gate;w.mode='approach';
+    }
+    const phase=LEVELS[0].waves[w.index];
+    if(w.mode==='approach'&&p.x>=phase.start){
+      const team=s.foes.filter(e=>e.wave===w.index&&!e.dead);
+      for(const e of team){e.dormant=false;e.active=true;}
+      w.remaining=team.length;w.mode='combat';
+      if(w.index>0)checkpoint(phase.start-120);
+      emit('waveStart',{index:w.index,total:w.total,remaining:w.remaining,x:phase.start,gateX:w.gateX});
+    }
+    if(w.mode==='combat'){
+      const prior=w.remaining;
+      w.remaining=s.foes.filter(e=>e.wave===w.index&&!e.dead).length;
+      if(prior!==w.remaining)emit('waveCount',{index:w.index,remaining:w.remaining});
+      if(w.remaining===0){
+        w.mode='clear';
+        burst(w.gateX,FLOOR-109,11,'dust');emit('waveClear',{index:w.index,total:w.total,gateX:w.gateX});
+      }
+    }
+  }
   function world(dt) {
     const p=s.player,l=LEVELS[s.level];
+    street();
     if(s.level===0&&s.chapter<4){
       const beat=workshopBeats.findLast(o=>p.x>=o.x);
       if(beat&&beat.id!==s.beat){
@@ -399,7 +441,7 @@ export function createGame({ onEvent = () => {} }={}) {
     if(p.x>1450&&s.chapter<2)stage(2);
     if(p.x>2330&&s.chapter<3)stage(3);
     for(const x of l.safe)if(p.x>x+5&&p.y>565&&p.grounded) checkpoint(x);
-    if(p.x>2980&&s.chapter<=3&&!s.boss.surrendered){
+    if(p.x>2980&&s.chapter<=3&&!s.boss.surrendered&&(!s.streetWaves||s.streetWaves.mode==='done')){
       checkpoint(2920);s.gate.active=true;
       const b=s.boss;b.active=true;b.mode='intro';b.timer=1.14;b.pose='idle';
       stage(4);announce(l.text,'boss',2.45);emit('bossIntro',{x:b.x,y:b.y,boss:b.kind});
