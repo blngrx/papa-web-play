@@ -7,7 +7,8 @@ const keys = {
 };
 const controlled = new Set(Object.values(keys).flat());
 export function createInput(target = window) {
-  const held = new Set(), queued = new Set();
+  const held = new Set(), queued = new Set(), actionBlocked = new Set();
+  const padBlocked = {jump:false,punch:false,start:false};
   const host = target.navigator ?? globalThis.navigator;
   let previousPad = { jump: false, punch: false, start: false };
   let active = true;
@@ -19,31 +20,50 @@ export function createInput(target = window) {
     if (!held.has(event.code)) queued.add(event.code);
     held.add(event.code);
   }
-  function up(event) { held.delete(event.code); }
-  function blur() { held.clear(); queued.clear(); previousPad = { jump: false, punch: false, start: false }; }
+  function up(event) { held.delete(event.code);actionBlocked.delete(event.code); }
+  function blur() {
+    held.clear();queued.clear();actionBlocked.clear();previousPad={jump:false,punch:false,start:false};
+    for(const k of Object.keys(padBlocked))padBlocked[k]=false;
+  }
+  function selectedPad() {
+    try{return Array.from(host?.getGamepads?.()??[]).find(p=>p?.connected);}
+    catch{return undefined;}
+  }
+  function actionPad(pad) {
+    const btn=i=>Boolean(pad?.buttons[i]?.pressed);
+    return {jump:btn(0),punch:btn(2)||btn(1),start:btn(9)};
+  }
+  function clearActionEdges() {
+    // Cinematic-to-play: a direction stays down, while already-held actions require a fresh press.
+    queued.clear();
+    for(const code of [...keys.jump,...keys.punch,...keys.start])if(held.has(code))actionBlocked.add(code);
+    previousPad=actionPad(selectedPad());
+    for(const k of Object.keys(padBlocked))padBlocked[k]=previousPad[k];
+  }
   target.addEventListener('keydown', down, { passive: false });
   target.addEventListener('keyup', up);
   target.addEventListener('blur', blur);
   return {
     sample() {
-      let connected;
-      try{connected=Array.from(host?.getGamepads?.() ?? []).filter(Boolean).find(p=>p.connected);}catch{connected=undefined;}
+      const connected=selectedPad();
       const btn = i => Boolean(connected?.buttons[i]?.pressed);
       const axis = connected?.axes[0] ?? 0;
       const analog = Math.abs(axis) > .21 ? Math.sign(axis) * Math.min(1, (Math.abs(axis) - .21) / .79) : 0;
       const dir = (btn(15) ? 1 : 0) - (btn(14) ? 1 : 0);
-      const pad = {jump: btn(0), punch: btn(2) || btn(1), start: btn(9)};
-      const have = k => keys[k].some(code => held.has(code));
-      const edge = k => keys[k].some(code => queued.has(code)) || (pad[k] && !previousPad[k]);
+      const pad=actionPad(connected);
+      for(const k of Object.keys(padBlocked))if(!pad[k])padBlocked[k]=false;
+      const have=k=>keys[k].some(code=>held.has(code)&&!actionBlocked.has(code));
+      const edge=k=>keys[k].some(code=>queued.has(code)&&!actionBlocked.has(code)) ||
+        (pad[k]&&!padBlocked[k]&&!previousPad[k]);
       const move = (Number(have('right')) - Number(have('left'))) || dir || analog;
       const result = {
-        move, jump: have('jump') || pad.jump, punch: have('punch') || pad.punch,
+        move, jump: have('jump') || (pad.jump&&!padBlocked.jump), punch: have('punch') || (pad.punch&&!padBlocked.punch),
         jumpPressed: edge('jump'), punchPressed: edge('punch'), startPressed: edge('start'),
         connected: Boolean(connected),
       };
       previousPad = pad; queued.clear(); return result;
     },
-    clear: blur,
+    clear: blur, clearActionEdges,
     destroy() {
       if (!active) return; active = false; blur();
       target.removeEventListener('keydown', down);

@@ -64,7 +64,7 @@ export function createGame({ onEvent = () => {} }={}) {
     viewport: {w: VIEW_W, h: VIEW_H}, levelWidth: LEVEL_W, floorY: FLOOR, cameraX: 0,
     stage: stageNames[0], objective: routeHints[0], chapter:0, level:0, levelCount:LEVELS.length, levelId:LEVELS[0].id, levelTitle:LEVELS[0].title, routeMarkers:[], streetWaves:null, beat:'', hazards:[], campaignElapsed:0,
     elapsed: 0, realTime: 0, started: false, paused: false, finished: false,
-    hitstop:0, shake:0, pulse:0, feedback: null, batteries:0, checkpoints: [],
+    hitstop:0, shake:0, pulse:0, impact:null, feedback: null, batteries:0, checkpoints: [],
     tea: {x: 3890, y:FLOOR, visible:false}, gate: {x:2880, active:false},
     exit: {x:3775, active: true}, deaths:0,
   };
@@ -102,7 +102,7 @@ export function createGame({ onEvent = () => {} }={}) {
     s.pickups=levelBatteries(l).map((o,i)=>({...o,id:i,kind:'battery',taken:false,w:21,h:32}));
     s.mug={x:l.mug[0],y:l.mug[1],w:58,h:58,taken:false,kind:'mug',manual:index===0,ready:false};
     s.boss=freshBoss();s.particles=[];s.hazards=[];s.cameraX=0;s.elapsed=0;s.realTime=0;
-    s.started=keepStarted;s.paused=false;s.finished=false;s.hitstop=0;s.shake=0;s.pulse=0;s.feedback=null;s.batteries=0;
+    s.started=keepStarted;s.paused=false;s.finished=false;s.hitstop=0;s.shake=0;s.pulse=0;s.impact=null;s.feedback=null;s.batteries=0;
     s.checkpoints=[];s.tea.visible=false;s.exit.active=true;s.gate.active=false;s.deaths=0;
     s.chapter=0;s.stage=stageNames[0];s.objective=index===0?workshopBeats[0].objective:routeHints[0];
     emit('levelStart',{title:l.title,enemy:l.enemy,boss:l.boss});
@@ -210,11 +210,36 @@ export function createGame({ onEvent = () => {} }={}) {
       }
     }
   }
+  function groundStrike(p, a) {
+    // Relative to actor feet and facing. A compact horizontal band, not the player body AABB.
+    const tip = a.boosted?(a.low?[118,-56,18]:[121,-136,19]):(a.low?[100,-50,15]:[103,-119,17]);
+    const front = p.x + tip[0]*p.facing, back = p.x + (a.boosted?26:20)*p.facing;
+    const y = p.y + tip[1];
+    a.tip={x:front,y};
+    a.hitbox={left:Math.min(front,back),right:Math.max(front,back),top:y-tip[2],bottom:y+tip[2]};
+  }
+  function impactAt(p,a,e,blocked=false) {
+    // Stage zero's visual cue is clipped to the actual edge reached by the live fist.
+    const hand=a.tip??{x:p.x+p.facing*110,y:p.y-p.h*.53};
+    const hit = {x:clamp(hand.x,e.x-e.w*.5,e.x+e.w*.5), y:clamp(hand.y,e.y-e.h,e.y),
+      direction:p.facing,boosted:a.boosted,low:a.low,blocked,target:e.kind,ttl:blocked?.11:.19};
+    s.impact=hit;a.impact=hit;
+    return hit;
+  }
   function beginPunch(p) {
-    const boosted=p.powered, follow=p.attack?.age>.19;
+    const boosted=p.powered, follow=p.attack?.age>.19, street=s.level===0;
+    // Once selected, the strike style cannot silently change midway through a fist animation.
+    const low=street&&s.foes.some(e=>{
+      const dx=(e.x-p.x)*p.facing;
+      return e.kind==='kettle'&&!e.dead&&!e.dormant&&dx>=-12&&dx<(boosted?180:158)&&Math.abs(e.y-p.y)<76;
+    });
     p.combo=follow?1:0;
-    p.attack={age:0,phase:'windup',duration:boosted?.31:.33,windup:boosted?.063:.082,end:boosted?.164:.153,boosted,targets:new Set(),impact:false,number:p.combo+1};
-    p.punchBuffer=0;emit('punch',{x:p.x,y:p.y,direction:p.facing,boosted,combo:p.combo});
+    p.attack={age:0,phase:'windup',duration:street?(boosted?.277:.286):(boosted?.31:.33),
+      windup:street?(boosted?.046:.056):(boosted?.063:.082),
+      end:street?(boosted?.139:.128):(boosted?.164:.153),
+      boosted,low,targets:new Set(),impact:null,number:p.combo+1};
+    if(street)groundStrike(p,p.attack);
+    p.punchBuffer=0;emit('punch',{x:p.x,y:p.y,direction:p.facing,boosted,low,combo:p.combo});
   }
   function hero(dt, input) {
     const p=s.player;
@@ -256,7 +281,10 @@ export function createGame({ onEvent = () => {} }={}) {
     if(p.attack){
       const a=p.attack;a.age+=dt;
       if(a.age>=a.duration)p.attack=null;
-      else a.phase=a.age<a.windup?'windup':a.age<a.end?'strike':'recovery';
+      else {
+        a.phase=a.age<a.windup?'windup':a.age<a.end?'strike':'recovery';
+        if(s.level===0)groundStrike(p,a);
+      }
     }
     p.pose=p.charge>0?'drink':p.stun>0?'hurt':p.attack?p.attack.phase:!p.grounded?(p.vy<=0?'jump':'fall'):p.landed>0?'land':vel>32?'run':'idle';
     collect(pickupIntent);
@@ -325,6 +353,12 @@ export function createGame({ onEvent = () => {} }={}) {
     if(!a||a.phase!=='strike')return;
     const reach=a.boosted?142:110;
     const hits=e=>{
+      if(a.hitbox){
+        const {left,right,top,bottom}=a.hitbox;
+        const half=e.w*.5;
+        return Math.max(left,e.x-half)<Math.min(right,e.x+half) &&
+          Math.max(top,e.y-e.h)<Math.min(bottom,e.y);
+      }
       const dx=(e.x-p.x)*p.facing;
       return dx>=-e.w*.24 && dx<=reach+e.w*.5 && p.y>e.y-e.h-7 && p.y-p.h<e.y+9;
     };
@@ -334,18 +368,22 @@ export function createGame({ onEvent = () => {} }={}) {
       e.vx=p.facing*(a.boosted?635:355);e.vy=a.boosted?-395:-265;
       if(e.hp<=0){e.dead=true;e.alive=false;e.ttl=.75;e.mode='broken';announce(e.kind==='kettle'?'Still under warranty?':'Warranty expired.', 'hit',.85);}
       s.hitstop=a.boosted?.095:.068;s.shake=a.boosted?.24:.12;
-      burst(e.x,e.y-35,a.boosted?26:15,'spark',p.facing);
-      emit('hit',{kind:e.kind,x:e.x,y:e.y-40,broken:e.dead,boosted:a.boosted});
+      const impact=s.level===0?impactAt(p,a,e):null;
+      burst(impact?.x??e.x,impact?.y??e.y-35,a.boosted?26:15,'spark',p.facing);
+      emit('hit',{kind:e.kind,x:e.x,y:e.y-40,broken:e.dead,boosted:a.boosted,impact});
     }
     const b=s.boss;
     if(!b.active||b.surrendered||a.targets.has('boss')||b.flash>0||!hits(b))return;
     a.targets.add('boss');
     if(!['recover','stagger'].includes(b.mode)||(b.kind==='son'&&b.openingHits>=2)){
-      s.hitstop=.033;burst(b.x,b.y-92,8,'block',p.facing);emit('block',{x:b.x,y:b.y-85});return;
+      const impact=s.level===0?impactAt(p,a,b,true):null;
+      s.hitstop=.033;burst(impact?.x??b.x,impact?.y??b.y-92,8,'block',p.facing);emit('block',{x:b.x,y:b.y-85,impact});return;
     }
+    const impact=s.level===0?impactAt(p,a,b):null;
     b.openingHits++;b.hp=Math.max(0,b.hp-(a.boosted?2:1));b.flash=.20;b.x=clamp(b.x+p.facing*20,2960,3690);
     b.mode='stagger';b.timer=b.kind==='son'?.49:.62;b.pose='stagger';s.hitstop=.09;s.shake=.19;
-    burst(b.x,b.y-87,a.boosted?25:16,'spark',p.facing);emit('hit',{kind:b.kind,x:b.x,y:b.y-85,boss:true,hp:b.hp,boosted:a.boosted});
+    burst(impact?.x??b.x,impact?.y??b.y-87,a.boosted?25:16,'spark',p.facing);
+    emit('hit',{kind:b.kind,x:b.x,y:b.y-85,boss:true,hp:b.hp,boosted:a.boosted,impact});
     if(!b.hp){
       b.surrendered=true;b.mode='surrender';b.pose='surrender';b.timer=0;b.active=false;b.vx=0;
       s.exit.active=false;s.gate.active=false;s.tea.visible=true;s.hazards=[];stage(5);
@@ -469,6 +507,7 @@ export function createGame({ onEvent = () => {} }={}) {
     if(!s.started)return;
     s.realTime+=dt;s.hitstop=Math.max(0,s.hitstop-dt);s.shake=Math.max(0,s.shake-dt);s.pulse=Math.max(0,s.pulse-dt);
     if(s.feedback){s.feedback.ttl-=dt;if(s.feedback.ttl<=0)s.feedback=null;}
+    if(s.impact){s.impact.ttl-=dt;if(s.impact.ttl<=0)s.impact=null;}
     for(const pt of s.particles){pt.ttl-=dt;pt.vy+=630*dt;pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.angle+=dt*4;}
     s.particles=s.particles.filter(pt=>pt.ttl>0);
     if(s.hitstop||s.finished||s.stage==='intermission')return;
