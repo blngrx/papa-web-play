@@ -5,10 +5,12 @@ import {createTeaFlow} from './tea-flow.js?v=stage-05-scenes-1';
 import {createStreetAudio} from './street-audio.js?v=tea-02';
 import {createGame,CHINATOWN} from './gameplay.js?v=stage-05';
 import {createInput} from './input.js?v=chinatown-01';
-import {createCutscene} from './cutscene.js?v=stage-05';
+import {createCutscene} from './cutscene.js?v=intro-ready-01';
+import {createIntroLoader} from './intro-loader.js?v=intro-ready-01';
 const get=id=>document.getElementById(id);
 const c=get('screen'),ctx=c.getContext('2d',{alpha:false}),W=1280,H=720,G=625;
 const intro=createCutscene({entryWalk:true,onCue:cutsceneSound});
+const introLoader=createIntroLoader(document.getElementById('stage'),intro);
 const D=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const heartsMask='M2 0H6V1H8V0H12V1H13V2H14V6H13V7H12V8H11V9H10V10H9V11H8V12H6V11H5V10H4V9H3V8H2V7H1V6H0V2H1V1H2Z';
 function makeHeart(full){
@@ -417,8 +419,9 @@ function render(time){
 function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch{}}if(ac?.state==='suspended')ac.resume().catch(()=>{});recordings.prepare();}
 function start(){
  if(active||starting)return;
- starting=true;unlock();teaFlow.warm().catch(()=>{});encounterFlow.warm().catch(()=>{});readyRobes();raw.clear?.();get('front').hidden=true;
- intro.play({onDone:info=>{
+ starting=true;unlock();teaFlow.warm().catch(()=>{});encounterFlow.warm().catch(()=>{});readyRobes();raw.clear?.();
+ const launchIntro=introLoader.open();get('front').hidden=true;
+ const afterIntro=info=>{
   loadingChapter=true;get('level-card').hidden=false;
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const images=['chinatown-railway','dad-idle','sparrer-idle','son-train-idle','train-glass-icon'].map(k=>frames[k]);
@@ -428,7 +431,8 @@ function start(){
     raw.clearActionEdges?.();get('hud').hidden=false;c.focus({preventScroll:true});
     toast('ЗАПИСКА: «Пап, твой стакан у меня. Чайная в Чайна-тауне. — Сын»',5200);
   });
- }});
+ };
+ launchIntro.then(({skipped})=>skipped?afterIntro({skipped:true}):intro.play({onDone:afterIntro}));
 }
 function statePhase(){return s.stage??s.mode??s.status??'playing';}
 function setModal(phase){

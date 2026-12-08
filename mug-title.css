@@ -7,3 +7,4 @@
 .mug-front h1{color:#f6cb77;text-shadow:0 4px 18px #09060a9e;font-size:clamp(25px,6.6vw,86px);line-height:.98;letter-spacing:-.04em}
 .mug-front.start #play{margin-top:clamp(10px,2.4vw,32px);padding:clamp(9px,1.3vw,16px) clamp(18px,4vw,54px);min-height:44px;min-width:0;font:800 clamp(13px,2vw,24px)/1.08 system-ui,sans-serif;letter-spacing:0;background:linear-gradient(#ffdfa1,#dfa253);color:#251c1b;border:1px solid #ffe7b0;border-radius:4px;box-shadow:0 4px #654128,0 8px 26px #0e0b0e8a}
 .mug-front.start #play:hover{background:#ffe5af}
+.game-shell:has(.intro-loader:not([hidden])) .touch{visibility:hidden}
