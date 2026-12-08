@@ -63,6 +63,17 @@ const teaFlow=createTeaFlow({
  resetActions:()=>raw.clearActionEdges?.()
 });
 let footIndex=0;
+const titleRest=get('title-rest');
+const titleMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function syncTitleRest(){
+ if(!titleRest)return;
+ if(titleMotion.matches||document.hidden||get('front').hidden){titleRest.pause();return;}
+ titleRest.play().catch(()=>{});
+}
+titleMotion.addEventListener?.('change',syncTitleRest);
+document.addEventListener('visibilitychange',syncTitleRest);
+syncTitleRest();
+
 
 
 const touchKeys = new Set();
@@ -420,7 +431,7 @@ function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioCon
 function start(){
  if(active||starting)return;
  starting=true;unlock();teaFlow.warm().catch(()=>{});encounterFlow.warm().catch(()=>{});readyRobes();raw.clear?.();
- const launchIntro=introLoader.open();get('front').hidden=true;
+ const launchIntro=introLoader.open();get('front').hidden=true;syncTitleRest();
  const afterIntro=info=>{
   loadingChapter=true;get('level-card').hidden=false;
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));

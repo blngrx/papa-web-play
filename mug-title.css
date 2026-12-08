@@ -8,3 +8,16 @@
 .mug-front.start #play{margin-top:clamp(10px,2.4vw,32px);padding:clamp(9px,1.3vw,16px) clamp(18px,4vw,54px);min-height:44px;min-width:0;font:800 clamp(13px,2vw,24px)/1.08 system-ui,sans-serif;letter-spacing:0;background:linear-gradient(#ffdfa1,#dfa253);color:#251c1b;border:1px solid #ffe7b0;border-radius:4px;box-shadow:0 4px #654128,0 8px 26px #0e0b0e8a}
 .mug-front.start #play:hover{background:#ffe5af}
 .game-shell:has(.intro-loader:not([hidden])) .touch{visibility:hidden}
+.mug-front--rest.start {
+ grid-template-columns:52% 48%;gap:0;align-items:center;justify-items:stretch;
+ padding:0;text-align:left;background:#18171b;overflow:hidden;
+}
+.mug-rest-art{height:100%;margin:0;position:relative;overflow:hidden;background:#2c2420}
+.mug-rest-art:after{position:absolute;inset:0;content:"";pointer-events:none;background:linear-gradient(90deg,transparent 73%,#18171b 100%)}
+.mug-rest-art video{width:100%;height:100%;display:block;object-fit:cover;object-position:center top}
+.mug-front--rest .mug-front-copy{margin:0;padding:0 10% 0 3%}
+.mug-front--rest h1{font-size:clamp(23px,5.3vw,74px)}
+@media(max-width:500px){
+ .mug-front--rest h1{font-size:clamp(22px,6.45vw,36px)}
+ .mug-front--rest .mug-front-copy{padding-right:7%}
+}
