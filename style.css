@@ -71,4 +71,4 @@ body{display:block;padding:0;background:#101b24}
 .level-card{background-image:url("assets/chinatown-railway.webp?v=train-04")}
 
 /* The Sister scene's boss dialogue stays above the combat plane and warning lanes. */
-.stage[data-chapter="2"] .chapter-toast{top:18%;bottom:auto;white-space:normal;width:max-content;max-width:70%;font-size:clamp(8px,1.3vw,16px)}
+.stage[data-chapter="2"] .chapter-toast,.stage[data-chapter="3"] .chapter-toast{top:18%;bottom:auto;white-space:normal;width:max-content;max-width:70%;font-size:clamp(8px,1.3vw,16px)}

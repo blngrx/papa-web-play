@@ -1,6 +1,8 @@
 export const VIEW_W = 1280, VIEW_H = 720, LEVEL_W = 5600;
 export const CHINATOWN = Object.freeze({width:LEVEL_W,encounterX:4570,bossX:5040,arenaLeft:4540,arenaRight:5210,gateX:4510,exitX:5275,finishX:5340,teaX:5390});
 export const CLOCK_CORRIDOR=Object.freeze({width:4240,encounterX:3150,bossX:3530,arenaLeft:3090,arenaRight:3860,gateX:3120,exitX:3935,finishX:4000,teaX:4050});
+export const SNOWY_DOCK=Object.freeze({width:4210,encounterX:3140,bossX:3530,arenaLeft:3050,arenaRight:3860,gateX:3110,exitX:3935,finishX:3990,teaX:4035});
+export const DOCK_STOMP_RADIUS=168;
 const DT = 1 / 120, FLOOR = 625, MUG_DURATION = 12;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const approach = (n, to, delta) => n + clamp(to - n, -delta, delta);
@@ -18,17 +20,17 @@ const LEVELS = [
     pits:[[925,1115],[2145,2340]], enemies:[485,798,1305,1700,2510,2720],
     ledges:[[315,532,220],[615,467,215],[945,519,152],[1180,504,220],[1465,444,212],[1793,489,228],[2161,520,162],[2450,477,230]],
     mug:[2465,437], speed:93, text:'“I’m timing you, Dad!”', safe:[1150,2380,2910] },
-  { id:'dock', boss:'brother', enemy:'toolbox', title:'The Snowy Dock', hp:6, pace:1,
-    pits:[[1040,1220],[2100,2300]], enemies:[510,870,1458,1775,2590,2735],
-    ledges:[[400,522,225],[745,463,224],[1062,534,152],[1280,501,213],[1504,433,201],[1830,508,214],[2112,520,172],[2422,467,236]],
-    mug:[2500,428], speed:71, text:'“Careful. The dock is slippery.”', safe:[1260,2338] },
+  { id:'dock', boss:'brother', enemy:'toolbox', title:'The Snowy Dock', hp:6, pace:1, map:SNOWY_DOCK,
+    pits:[], enemies:[540,1050,1560,2040,2460,2780],
+    ledges:[[710,515,263],[1215,486,215],[1800,520,265],[2312,515,199],[2715,522,230]],
+    mug:[2440,468], speed:64, text:'УСПЕЕШЬ УВЕРНУТЬСЯ?', safe:[665,1170,1695,2220,2890] },
   { id:'garden', boss:'mum', enemy:'teapot', title:'The Garden', hp:6, pace:1.03,
     pits:[[960,1150],[2200,2400]], enemies:[430,810,1320,1670,2040,2610,2795],
     ledges:[[345,524,219],[650,450,239],[979,521,155],[1220,475,241],[1545,421,232],[1920,484,232],[2214,524,162],[2435,466,237]],
     mug:[2515,423], speed:108, text:'“Cups down. Mitts up.”', safe:[1190,2437] },
 ];
 // Keep future routes in source; only independently reviewed chapters may be made public.
-const PLAYABLE_LEVEL_COUNT=2;
+const PLAYABLE_LEVEL_COUNT=3;
 const battle = {
  son:     {pattern:['dash','hop'],       wind:[.80,.81], attack:[.44,.61], run:[539,285], lift:[0,525], recover:[1.30,1.34]},
  sister:  {pattern:['dash','vault'],     wind:[.54,.72], attack:[.34,.73], run:[680,333], lift:[0,650], recover:[1.22,1.30]},
@@ -406,7 +408,7 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     const b=s.boss;
     if(!b.active||b.surrendered||a.targets.has('boss')||b.flash>0||!hits(b))return;
     a.targets.add('boss');
-    if(!['recover','stagger'].includes(b.mode)||(['son','sister'].includes(b.kind)&&b.openingHits>=2)){
+    if(!['recover','stagger'].includes(b.mode)||(['son','sister','brother'].includes(b.kind)&&b.openingHits>=2)){
       const impact=s.level===0?impactAt(p,a,b,true):null;
       s.hitstop=.033;burst(impact?.x??b.x,impact?.y??b.y-92,8,'block',p.facing);emit('block',{x:b.x,y:b.y-85,impact});return;
     }
@@ -508,6 +510,7 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     b.flash=Math.max(0,b.flash-dt);b.timer-=dt;
     if(b.kind==='son'){sonBoss(dt,p,b);return;}
     if(b.kind==='sister'){clockBoss(dt,p,b);return;}
+    if(b.kind==='brother'){dockBoss(dt,p,b);return;}
     const v=b.phase%2;
     if(b.mode==='intro'){
       b.pose='idle';face(b,sign(p.x-b.x,b.facing));
@@ -567,6 +570,53 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
       if(b.timer<=0){b.mode='recover';b.pose='recover';b.openingHits=0;b.y=FLOOR;b.timer=vault?1.57:1.45;emit('bossRecover',{...say(),duration:b.timer});}
     }else if((b.mode==='recover'||b.mode==='stagger')&&b.timer<=0){b.phase++;b.mode='approach';b.pose='idle';b.timer=.32;}
   }
+  function dockBoss(dt,p,b) {
+    const stomp=b.phase%2===1, duration=stomp?.64:.44, warn=stomp?.90:.83, landing=.80;
+    const cue=()=>({x:b.x,y:b.y,boss:b.kind,pattern:b.pattern,laneStart:b.laneStart,laneEnd:b.laneEnd});
+    if(b.mode==='intro'){
+      b.pose='idle';face(b,sign(p.x-b.x,b.facing));
+      if(b.timer<=0){b.mode='approach';b.timer=.36;}
+    }else if(b.mode==='approach'){
+      b.pose='run';face(b,sign(p.x-b.x,b.facing));
+      const d=Math.abs(p.x-b.x);
+      if(d>139)b.x=clamp(b.x+b.facing*Math.min(274*dt,Math.max(0,d-131)),map.arenaLeft,map.arenaRight);
+      if(d<=139){
+        b.mode='windup';b.pose=stomp?'stomp-windup':'rush-windup';b.timer=warn;
+        b.startX=b.x;b.pattern=stomp?'dock-stomp':'dock-rush';
+        b.laneStart=stomp?b.x-DOCK_STOMP_RADIUS:b.x;
+        b.laneEnd=stomp?b.x+DOCK_STOMP_RADIUS:clamp(b.x+b.facing*244,map.arenaLeft,map.arenaRight);
+        emit('bossWarn',{...cue(),duration:warn});
+      }
+    }else if(b.mode==='windup'){
+      if(b.timer<=0){
+        b.mode='attack';b.timer=duration;b.attackDuration=duration;b.hitThis=false;b.lastBeat=-1;
+        b.pose=stomp?'jump':'strike';emit('bossAttack',{...cue(),duration});
+      }
+    }else if(b.mode==='attack'){
+      const t=clamp(1-b.timer/duration,0,1);
+      if(stomp){
+        b.x=b.startX;
+        b.y=FLOOR-Math.sin(Math.PI*Math.min(1,t/landing))*107;
+        if(t>=landing&&b.lastBeat===-1){
+          b.y=FLOOR;b.pose='stomp-land';b.lastBeat=1;
+          burst(b.x,FLOOR-3,13,'dust',0);emit('bossBeat',{...cue(),beat:1,beats:1,radius:DOCK_STOMP_RADIUS});
+          if(Math.abs(p.x-b.x)<DOCK_STOMP_RADIUS&&p.y>FLOOR-55){b.hitThis=true;hurt(b.x,b.pattern);}
+        }
+      }else{
+        const q=1-Math.pow(1-t,1.34);b.x=lerp(b.startX,b.laneEnd,q);b.y=FLOOR;
+        if(t>=.13&&b.lastBeat===-1){b.lastBeat=1;emit('bossBeat',{...cue(),beat:1,beats:1});}
+        if(t>=.13&&!b.hitThis&&overlaps(p,{x:b.x+b.facing*8,y:FLOOR,w:86,h:78},0,-5)){
+          b.hitThis=true;hurt(b.x,b.pattern);
+        }
+      }
+      if(b.timer<=0){
+        b.mode='recover';b.pose='recover';b.openingHits=0;b.y=FLOOR;b.timer=stomp?1.67:1.55;
+        emit('bossRecover',{...cue(),duration:b.timer});
+      }
+    }else if((b.mode==='recover'||b.mode==='stagger')&&b.timer<=0){
+      b.phase++;b.mode='approach';b.pose='idle';b.timer=.33;
+    }
+  }
   function world(dt) {
     const p=s.player,l=LEVELS[s.level];
 
@@ -593,9 +643,9 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     if(s.boss.surrendered&&p.x>map.finishX&&!s.finished){
       p.vx=0;p.attack=null;p.pose='idle';stage(6);
       const final=s.level===PLAYABLE_LEVEL_COUNT-1;
-      if(final){s.stage='finished';s.objective=s.level===1?'Dad has the tea.':'Dad recovered his mug.';s.finished=true;}
+      if(final){s.stage='finished';s.objective=s.level===2?'Dad recovered his thermos.':s.level===1?'Dad has the tea.':'Dad recovered his mug.';s.finished=true;}
       if(s.level===0)s.mugRecovered=true;
-      announce(s.level===1?'Dad recovered his tea.':final?'Dad found his mug behind the gate.':'Tea is served. Take a breather.', 'win',8);
+      announce(s.level===2?'Dad recovered his thermos.':s.level===1?'Dad recovered his tea.':final?'Dad found his mug behind the gate.':'Tea is served. Take a breather.', 'win',8);
       burst(s.tea.x,s.tea.y-96,35,'party');
       emit('finish',{x:s.tea.x,y:s.tea.y,batteries:s.batteries,elapsed:s.elapsed,final});
       emit('levelClear',{elapsed:s.elapsed,final});
