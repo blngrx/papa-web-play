@@ -88,7 +88,7 @@ export function recolourRobe(sourceImage,key){
 }
 /** Warm phase-specific frames off the first paint. The original remains a safe fallback. */
 export function warmRobePalette(frames){
- const keys=Object.keys(frames).filter(k=>/^(son-stage-|gi-dad-|gi-power-)/.test(k));
+ const keys=Object.keys(frames).filter(k=>/^(gi-dad-|gi-power-)/.test(k));
  const next=()=>new Promise(resolve=>typeof requestIdleCallback==='function'?requestIdleCallback(resolve,{timeout:160}):setTimeout(resolve,1));
  return (async()=>{
   for(const name of keys){

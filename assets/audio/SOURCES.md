@@ -25,3 +25,12 @@ All selected originals are [CC0 1.0](https://creativecommons.org/publicdomain/ze
 | Landing | boss-landing.mp3, .360 s | [footsteps low shoes — Yuval](https://freesound.org/people/Yuval/sounds/209811/) foot plant, reinforced with a low cut from [Hits & Fight - Punching — Vrymaa](https://freesound.org/people/Vrymaa/sounds/753427/). |
 
 Trigger each stem on its matching animation event. Default test only: stance .00, launch .52, kicks .70/.92/1.14, landing 1.38. Main game should not use this sample timing independently of animation. Decode checked a full pass with FFmpeg on all six final assets.
+
+## Son super moves (Favourite Mug)
+
+Candidate originals (CC0 1.0, confirmed on each Freesound page):
+1. [Hi-ya! — spenseriv](https://freesound.org/people/spenseriv/sounds/149267/), 2.100 s before trim.
+2. [Heyah.WAV — swarms](https://freesound.org/people/swarms/sounds/456051/), 4.673 s before trim, single stylised martial-arts shout.
+Put authorised source files in raw/ as hiya.wav and heyah.wav (or corresponding .mp3 for the public listen preview) and run python finish.py. The source takes remain untouched. Web outputs are mono, softened and front-trimmed, peak -15.4dBFS. No synthetic vocal is used.
+
+Both authentic public preview files were obtained from the player on their official Freesound pages. Although original WAV downloads require login, these public previews reproduce the original performances. Processed assets: boss-kiai-1-short.mp3 (same first performance, pitch-preserving 1.65x tempo for the shorter motion), boss-kiai-2.mp3 (second performance, trimmed only), boss-flip-swish.mp3 ([Plucking an Elastic Band — dsebeste](https://freesound.org/people/dsebeste/sounds/355041/), CC0 1.0, a short lighter EQ and decay cut from the recorded elastic source).

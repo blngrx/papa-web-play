@@ -19,7 +19,7 @@ export function createIntroLoader(host,intro,{firstMs=6500,retryMs=7500}={}){
   const sheet=doc.createElement('style');sheet.id='intro-loader-styles';sheet.textContent=styles;doc.head.append(sheet);
  }
  const panel=doc.createElement('section');panel.className='intro-loader';panel.dataset.state='idle';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','intro-loader-heading');
- panel.innerHTML='<div class="intro-loader-inner"><p class="intro-loader-eyebrow">ЛЮБИМАЯ КРУЖКА</p><h2 id="intro-loader-heading">Загружаем вступление</h2><progress value="0" max="1" aria-label="Готовность вступления"></progress><p class="intro-loader-info" role="status" aria-live="polite"></p><div class="intro-loader-actions"><button data-main data-retry type="button" hidden>Повторить загрузку</button><button data-skip type="button">Начать без вступления</button></div></div>';
+ panel.innerHTML='<div class="intro-loader-inner"><p class="intro-loader-eyebrow">ИСПЫТАНИЕ ЧАЕМ</p><h2 id="intro-loader-heading">Загружаем вступление</h2><progress value="0" max="1" aria-label="Готовность вступления"></progress><p class="intro-loader-info" role="status" aria-live="polite"></p><div class="intro-loader-actions"><button data-main data-retry type="button" hidden>Повторить загрузку</button><button data-skip type="button">Начать без вступления</button></div></div>';
  host.append(panel);
  const heading=panel.querySelector('h2'),meter=panel.querySelector('progress'),status=panel.querySelector('[role=status]'),retry=panel.querySelector('[data-retry]'),skip=panel.querySelector('[data-skip]');
  let resolve=null,pending=null,controller=null,serial=0;

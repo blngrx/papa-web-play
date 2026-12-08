@@ -1,12 +1,12 @@
-import {warmRobePalette} from './robe-palette.js?v=mug-01';
+import {warmRobePalette} from './robe-palette.js?v=son-boss-01';
 import {mountTrainEncounter} from './train-encounter.js?v=stage-05-scenes-1';
 import {mountTrainEpilogue} from './train-epilogue.js?v=stage-05-scenes-1';
 import {createTeaFlow} from './tea-flow.js?v=stage-05-scenes-1';
 import {createStreetAudio} from './street-audio.js?v=tea-02';
-import {createGame,CHINATOWN} from './gameplay.js?v=stage-05';
+import {createGame,CHINATOWN} from './gameplay.js?v=son-boss-01';
 import {createInput} from './input.js?v=chinatown-01';
 import {createCutscene} from './cutscene.js?v=intro-ready-01';
-import {createIntroLoader} from './intro-loader.js?v=intro-ready-01';
+import {createIntroLoader} from './intro-loader.js?v=son-boss-01';
 const get=id=>document.getElementById(id);
 const c=get('screen'),ctx=c.getContext('2d',{alpha:false}),W=1280,H=720,G=625;
 const intro=createCutscene({entryWalk:true,onCue:cutsceneSound});
@@ -22,18 +22,18 @@ function makeHeart(full){
  return svg;
 }
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
-const image=(f)=>{const a=new Image();if(/^(gi-|son-stage-)/.test(f))a.fetchPriority='high';a.src='assets/'+f+'?v=stage-05';return a;};
+const image=(f)=>{const a=new Image();if(/^(gi-|son-stage-)/.test(f))a.fetchPriority='high';a.src='assets/'+f+'?v='+(f.startsWith('son-stage-')?'son-boss-01':'stage-05');return a;};
 const frames=Object.fromEntries(['chinatown-panorama','chinatown-railway','train-glass-icon','street-home','street-clock','street-port','street-tea','street-stone','porch-v3','bench-v3','bridge-v3','terrace-v3','workshop','clocks','garden','dock','dad-idle','dad-run','dad-jump','dad-punch','dad-power','dad-wave','dad-run0','dad-run1','dad-run2','dad-run3','dad-wind','dad-drink','dad-low-wind','dad-low-hit','dad-low-return','power-low-wind','power-low-hit','power-low-return','dad-high-wind','dad-high-hit','dad-high-return','power-high-wind','power-high-hit','power-high-return','son-idle','son-guard','son-win','son-idle-v4','son-guard-v4','son-win-v4','son-dash','son-vault','son-reel','son-idle-v5','son-guard-v5','son-win-v5','son-dash-v5','son-vault-v5','son-reel-v5','son-kf-guard','son-kf-kick','son-kf-palm','son-train-idle','son-train-guard','son-train-win','sister-idle','sister-win','brother-idle','brother-win','mum-idle','mum-win','robot','flyer','toolbox','teapot','table','mug','sparrer-idle','sparrer-guard','sparrer-strike','sparrer-recover','sparrer-reel','sparrer-down','son-stage-idle','son-stage-guard','son-stage-leap','son-stage-kick','son-stage-recover','son-stage-surrender','gi-dad-drink','gi-dad-high-hit','gi-dad-high-return','gi-dad-high-wind','gi-dad-idle','gi-dad-jump','gi-dad-low-hit','gi-dad-low-return','gi-dad-low-wind','gi-dad-power','gi-dad-punch','gi-dad-run','gi-dad-run0','gi-dad-run1','gi-dad-run2','gi-dad-run3','gi-dad-stand','gi-dad-walk0','gi-dad-walk1','gi-dad-walk2','gi-dad-walk3','gi-dad-wave','gi-dad-wind','gi-power-high-hit','gi-power-high-return','gi-power-high-wind','gi-power-low-hit','gi-power-low-return','gi-power-low-wind',...['b','c'].flatMap(variant=>['idle','guard','strike','recover','reel','down'].map(pose=>'sparrer-'+variant+'-'+pose))].map(n=>[n,image(n+'.webp')]));
 function ready(im){return im?.complete&&im.naturalWidth;}
 function rect(x,y,w,h,fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h);}
 function poly(a,fill){ctx.beginPath();ctx.moveTo(a[0][0],a[0][1]);for(const pt of a.slice(1))ctx.lineTo(...pt);ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
 function line(a,stroke,w=1){ctx.beginPath();ctx.moveTo(a[0][0],a[0][1]);for(const pt of a.slice(1))ctx.lineTo(...pt);ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke();}
 function oval(x,y,rx,ry,col){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fillStyle=col;ctx.fill();}
-let bossWarning=null;
+let bossWarning=null,bossVoiceIndex=0;
 let active=false,starting=false,loadingChapter=false,muted=false,flash=0,kick=0,entrance=0,now=0,last=0,acc=0,ac,timer,phase='';
 const recordings=createStreetAudio(Object.fromEntries(
- Object.entries({'boss-stance':.86,'boss-launch':.94,'boss-kick-1':.88,'boss-kick-2':.92,'boss-kick-3':.94,'boss-landing':.84,kettle:.76,mug:.72,'foot-a':.54,'foot-b':.54,chair:.61,punch:.66,hit:.72,hurt:.68,'heavy-hit':.75,pickup:.69,notice:.53,'two-cups':.81,market:.51})
- .map(([name,gain])=>[name,{url:'assets/audio/'+name+'.mp3?v=tea-02',gain}])
+ Object.entries({'boss-stance':.86,'boss-launch':.94,'boss-kick-1':.88,'boss-kick-2':.92,'boss-kick-3':.94,'boss-landing':.84,'boss-kiai-1-short':.69,'boss-kiai-2':.70,'boss-flip-swish':.59,kettle:.76,mug:.72,'foot-a':.54,'foot-b':.54,chair:.61,punch:.66,hit:.72,hurt:.68,'heavy-hit':.75,pickup:.69,notice:.53,'two-cups':.81,market:.51})
+ .map(([name,gain])=>[name,{url:'assets/audio/'+name+'.mp3?v=son-boss-01',gain}])
 ),()=>ac);
 const sceneAudio=key=>{
  if(key==='clock'){cutsceneSound('clock');return;}
@@ -44,7 +44,10 @@ const sceneAudio=key=>{
 };
 let paintedRobes;
 function readyRobes(){
- if(!paintedRobes)paintedRobes=warmRobePalette(frames);
+ if(!paintedRobes){
+  const son=Object.entries(frames).filter(([name])=>name.startsWith('son-stage-')).map(([,im])=>im.decode());
+  paintedRobes=Promise.allSettled([warmRobePalette(frames),...son]);
+ }
  return paintedRobes;
 }
 function removeOverlays(){get('modal').hidden=true;get('toast').classList.remove('show');}
@@ -113,12 +116,20 @@ function cutsceneSound(key){
 function event(type,detail){if(typeof type==='object'){detail=type;type=type.type;}if(type==='reset'){teaFlow.reset();encounterFlow.reset();bossWarning=null;}
  if(type==='bossEncounter'){encounterFlow.start();return;}
  if(type==='bossWarn'){
-  bossWarning={left:Math.min(detail.laneStart??detail.x,detail.laneEnd??detail.x),right:Math.max(detail.laneStart??detail.x,detail.laneEnd??detail.x),x:detail.x,end:now+(detail.duration??.75)};
+  bossWarning={left:Math.min(detail.laneStart??detail.x,detail.laneEnd??detail.x),right:Math.max(detail.laneStart??detail.x,detail.laneEnd??detail.x),x:detail.x,pattern:detail.pattern,end:now+(detail.duration??.75)};
   if(s?.level===0)recordings.cue('boss-stance');
  }
- if(type==='bossAttack')recordings.cue('boss-launch');
- if(type==='bossBeat')recordings.cue('boss-kick-'+Math.max(1,Math.min(3,Number(detail.beat)||1)));
- if(type==='bossRecover'){bossWarning=null;recordings.cue('boss-landing');}
+ if(type==='bossAttack'){
+  if(detail?.pattern==='aerial-flip'){
+    recordings.cue('boss-flip-swish');
+    recordings.cue((bossVoiceIndex++%2)?'boss-kiai-1-short':'boss-kiai-2',{volume:.74});
+  }else{
+    recordings.cue('boss-launch');
+    if(detail?.pattern==='flying-kicks')recordings.cue((bossVoiceIndex++%2)?'boss-kiai-1-short':'boss-kiai-2');
+  }
+ }
+ if(type==='bossBeat')recordings.cue(detail?.pattern==='aerial-flip'?'boss-landing':'boss-kick-'+Math.max(1,Math.min(3,Number(detail.beat)||1)));
+ if(type==='bossRecover'){bossWarning=null;if(detail?.pattern!=='aerial-flip')recordings.cue('boss-landing');}
  if(type==='bossDefeat')bossWarning=null;
  if(type==='pickup'&&detail?.kind==='tea')toast(detail.healed?'ЧАЙ  +1 СЕРДЦЕ':'ЧАЙ  +1');
  if(type==='pickup'&&detail?.kind==='bun')toast('БАО  +1');
@@ -243,6 +254,7 @@ function platform(p){
 function sprite(name,x,y,h,face=1,extra={}){
  const im=frames[name];if(!ready(im)){if(name==='mug'){rect(x-14,y-28,28,25,'#efe0b8');rect(x-6,y-21,12,12,'#8b4e34');}else {oval(x,y-h*.74,h*.2,h*.2,'#e4be8e');rect(x-h*.18,y-h*.72,h*.36,h*.5,name.startsWith('dad')?'#437f9e':'#dfcdb1');}return;}
  const w=h*im.naturalWidth/im.naturalHeight;ctx.save();ctx.translate(x,zround(y));ctx.scale(face>=0?1:-1,1);
+ if(extra.spin){ctx.translate(0,-h*.53);ctx.rotate(extra.spin);ctx.translate(0,h*.53);}
  if(extra.sway&&!D){ctx.rotate(extra.sway);}
  ctx.imageSmoothingEnabled=false;ctx.drawImage(im,-w*(extra.anchor??.5),-h,w,h);ctx.restore();
 }
@@ -272,6 +284,9 @@ function strikePose(name,x,y,h,dir,tip){
 function bossRobes(){return Boolean(s?.level===0&&['boss','surrender'].includes(s.stage));}
 function actor(a,kind,time){
  if(!a||a.gone||(a.active===false&&kind!=='son'))return;
+ const flip=kind==='son'&&a.pattern==='aerial-flip';
+ const flipT=flip&&a.mode==='attack'?clamp(1-a.timer/(a.attackDuration||1),0,1):0;
+ const roll=clamp((flipT-.06)/.70,0,1);
  const x=a.x,y=a.y,dir=a.facing??a.face??a.dir??1,vel=Number(a.vx)||0;let h=kind==='dad'?(a.h||132):kind==='son'?(a.h||133):(a.h||65);
  const boosted=kind==='dad'&&(a.power>0 || a.powerTime>0 || s.powerTime>0);if(boosted)h=a.powerH||a.h||165;
  const atk=a.pose??a.attack?.phase;const attacking=['windup','active','recovery','strike','attack'].includes(atk);
@@ -293,7 +308,7 @@ function actor(a,kind,time){
   const fly=a.pattern==='flying-kicks';
   const attackT=clamp(1-a.timer/(a.attackDuration||1),0,1);
   const accented=fly&&[[.12,.28],[.39,.55],[.66,.86]].some(([x0,x1])=>attackT>=x0&&attackT<=x1);
-  const pose=a.surrendered?'surrender':a.mode==='attack'?(fly?(accented?'kick':'leap'):'guard'):
+  const pose=a.surrendered?'surrender':a.mode==='attack'?(flip?(flipT<.12?'guard':flipT<.80?'leap':'recover'):fly?(accented?'kick':'leap'):'guard'):
     a.mode==='windup'||(a.mode==='intro'&&a.timer<.47)?'guard':['recover','stagger'].includes(a.mode)?'recover':'idle';
   const outfit='son-stage-'+pose;if(bossRobes()&&ready(frames[outfit]))f=outfit;
 
@@ -307,10 +322,19 @@ function actor(a,kind,time){
  }
  if(s.level===0&&kind==='dad'&&atk==='hurt'&&ready(frames['dad-low-return']))f=boosted?'power-low-return':'dad-low-return';
  const step=run?Math.sin(time*28):0;
- if(kind==='dad'||enemyBoss)oval(x,y+3,h*.24,h*.055,'#12171f85');
+ if(kind==='dad'||enemyBoss)oval(x,flip?G+3:y+3,flip?(h*.24-(G-y)*.122):h*.24,h*.055,flip&&y<G-5?'#12171f63':'#12171f85');
+ if(flip&&a.mode==='attack'){
+   const lx=a.laneEnd,k=clamp((flipT-.83)/.18,0,1);
+   oval(lx,G+2,56+15*k,7+2*k,flipT<.83?'#ffc66468':'#ffe3abaf');
+   line([[lx-56,G-4],[lx+56,G-4]],'#ffd078',flipT<.83?2:4);
+ }
  if(enemyBoss&&a.mode==='windup'){
    oval(x,y+2,49,10,'#ffc5546f');
-   const front=dir>=0?1:-1;line([[x+front*50,y-101],[x+front*70,y-112],[x+front*87,y-102]],'#ffd078',3);
+   const front=dir>=0?1:-1;
+   if(flip){
+     line([[x-front*19,y-194],[x-front*9,y-205],[x+front*9,y-205],[x+front*20,y-194]],'#ffe0a2',3);
+     line([[x+front*10,y-194],[x+front*20,y-194],[x+front*20,y-204]],'#ffe0a2',3);
+   }else line([[x+front*50,y-101],[x+front*70,y-112],[x+front*87,y-102]],'#ffd078',3);
  }
  if(enemyBoss&&['recover','stagger'].includes(a.mode)){
    for(let j=0;j<3;j++){const v=time*3+j*2.094;oval(x+Math.cos(v)*23,y-h-15+Math.sin(v)*6,3,3,'#ffec93');}
@@ -336,7 +360,7 @@ function actor(a,kind,time){
  const recoil=kind==='dad'&&a.attack?.phase==='recovery'?-.030*dir:0;
  const fixedActor=s.level===0&&a.attack?.tip&&a.attack?.phase==='strike';
  if(!fixedActor||!strikePose(f,x,y,h,dir,a.attack.tip))
-  sprite(kind==='dad'&&bossRobes()&&ready(frames['gi-'+f])?'gi-'+f:f,x,y+step*1.1,h,authoredFace,{sway:fixedActor?0:step*.038+poseShift+recoil,anchor:poseAnchor??npcAnchor[f]??(kind==='dad'&&f==='dad-punch'?.39:.5)});
+  sprite(kind==='dad'&&bossRobes()&&ready(frames['gi-'+f])?'gi-'+f:f,x,y+step*1.1,h,authoredFace,{sway:fixedActor?0:step*.038+poseShift+recoil,anchor:poseAnchor??npcAnchor[f]??(kind==='dad'&&f==='dad-punch'?.39:.5),spin:flip&&a.mode==='attack'&&!D&&flipT<.80?-roll*Math.PI*2:0});
  ctx.globalAlpha=1;
  if(kind==='dad'&&attacking&& !['windup','recovery'].includes(atk)){
   const dx=dir>=0?1:-1,info=a.attack,tip=info?.tip||{x:x+106*dx,y:y-69};
@@ -361,11 +385,14 @@ function render(time){
  ctx.save();ctx.translate(-cam,0);
  for(const p of s.platforms??[])platform(p);
  if(bossWarning&&s.stage==='boss'&&bossWarning.end>=now&&s.boss?.mode==='windup'){
-   const x0=bossWarning.left,x1=bossWarning.right, k=clamp((bossWarning.end-now)*1.5,0,1);
+   const isFlip=bossWarning.pattern==='aerial-flip';
+   const landing=s.boss.laneEnd;
+   const x0=isFlip?landing-56:bossWarning.left,x1=isFlip?landing+56:bossWarning.right, k=clamp((bossWarning.end-now)*1.5,0,1);
    const grad=ctx.createLinearGradient(0,G-28,0,G+10);
-   grad.addColorStop(0,'#e56a3900');grad.addColorStop(1,'#e46f40a1');
+   grad.addColorStop(0,'#e56a3900');grad.addColorStop(1,isFlip?'#eea230a9':'#e46f40a1');
    rect(x0,G-27,Math.max(40,x1-x0),30,grad);
-   line([[x0,G-4],[x1,G-4]],'#ffc99e',4);
+   line([[x0,G-4],[x1,G-4]],isFlip?'#ffe5aa':'#ffc99e',4);
+   if(isFlip){line([[x0,G-15],[x0,G],[x1,G],[x1,G-15]],'#ffd47e',3);}
    for(let x=x0+16;x<x1-8;x+=36){
     const y=G-12;line([[x-7,y+6],[x,y-1],[x+7,y+6]],k>.4?'#ffe09e':'#ff9b72',2);
    }
