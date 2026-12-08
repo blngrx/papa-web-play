@@ -1,5 +1,6 @@
 export const VIEW_W = 1280, VIEW_H = 720, LEVEL_W = 5600;
 export const CHINATOWN = Object.freeze({width:LEVEL_W,encounterX:4570,bossX:5040,arenaLeft:4540,arenaRight:5210,gateX:4510,exitX:5275,finishX:5340,teaX:5390});
+export const CLOCK_CORRIDOR=Object.freeze({width:4240,encounterX:3150,bossX:3530,arenaLeft:3090,arenaRight:3860,gateX:3120,exitX:3935,finishX:4000,teaX:4050});
 const DT = 1 / 120, FLOOR = 625, MUG_DURATION = 12;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const approach = (n, to, delta) => n + clamp(to - n, -delta, delta);
@@ -13,10 +14,10 @@ const LEVELS = [
     waves:[{start:422,gate:1080},{start:1210,gate:1940},{start:2220,gate:2910},{start:3090,gate:3650},{start:3880,gate:4500}],
     mug:[2055,572], speed:56, text:'“I was keeping your mug safe, Dad.”', safe:[],
     markers:[{x:395,y:480,key:'punch'},{x:2055,y:478,key:'mug'},{x:4520,y:486,key:'boss'}] },
-  { id:'clocks', boss:'sister', enemy:'clock', title:'The Clock Corridor', hp:5, pace:1.04,
+  { id:'clocks', boss:'sister', enemy:'clock', title:'The Clock Corridor', hp:5, pace:1.04, map:CLOCK_CORRIDOR,
     pits:[[925,1115],[2145,2340]], enemies:[485,798,1305,1700,2510,2720],
     ledges:[[315,532,220],[615,467,215],[945,519,152],[1180,504,220],[1465,444,212],[1793,489,228],[2161,520,162],[2450,477,230]],
-    mug:[2465,437], speed:93, text:'“I’m timing you, Dad!”', safe:[1150,2380] },
+    mug:[2465,437], speed:93, text:'“I’m timing you, Dad!”', safe:[1150,2380,2910] },
   { id:'dock', boss:'brother', enemy:'toolbox', title:'The Snowy Dock', hp:6, pace:1,
     pits:[[1040,1220],[2100,2300]], enemies:[510,870,1458,1775,2590,2735],
     ledges:[[400,522,225],[745,463,224],[1062,534,152],[1280,501,213],[1504,433,201],[1830,508,214],[2112,520,172],[2422,467,236]],
@@ -26,8 +27,8 @@ const LEVELS = [
     ledges:[[345,524,219],[650,450,239],[979,521,155],[1220,475,241],[1545,421,232],[1920,484,232],[2214,524,162],[2435,466,237]],
     mug:[2515,423], speed:108, text:'“Cups down. Mitts up.”', safe:[1190,2437] },
 ];
-// Keep future routes in source; only Chinatown is available in this build.
-const PLAYABLE_LEVEL_COUNT=1;
+// Keep future routes in source; only independently reviewed chapters may be made public.
+const PLAYABLE_LEVEL_COUNT=2;
 const battle = {
  son:     {pattern:['dash','hop'],       wind:[.80,.81], attack:[.44,.61], run:[539,285], lift:[0,525], recover:[1.30,1.34]},
  sister:  {pattern:['dash','vault'],     wind:[.54,.72], attack:[.34,.73], run:[680,333], lift:[0,650], recover:[1.22,1.30]},
@@ -58,7 +59,7 @@ function levelPlatforms(level){
  const floor=[];
  let start=-200;
  for(const [left,right] of level.pits){floor.push(P(start,FLOOR,left-start,180,false,'floor'));start=right;}
- floor.push(P(start,FLOOR,LEVEL_W+130-start,180,false,'floor'));
+ floor.push(P(start,FLOOR,(level.map??CHINATOWN).width+130-start,180,false,'floor'));
  return floor.concat(level.ledges.map(([x,y,w],i)=>P(x,y,w,i===2||i===6?26:34,true,i===2||i===6?'bridge':'shelf')));
 }
 function levelBatteries(level){
@@ -74,6 +75,7 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     bossEncounterPending:false,bossEncounterPlayed:false, tea: {x: CHINATOWN.teaX, y:FLOOR, visible:false}, gate: {x:CHINATOWN.gateX, active:false},
     exit: {x:CHINATOWN.exitX, active: false}, deaths:0,
   };
+  let map=CHINATOWN;
   let acc=0, jumpEdge=false,punchEdge=false,startEdge=false, lastInput = {}, prng;
   function emit(type, payload={}) { onEvent(type, {...payload, level:s.level, levelId:s.levelId, stage:s.stage, t:s.elapsed}); }
   function random() { prng=(Math.imul(prng,1664525)+1013904223)|0; return (prng>>>0)/4294967296; }
@@ -93,12 +95,14 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
   }
   function freshBoss() {
     const l=LEVELS[s.level];
-    return {kind:l.boss,x:CHINATOWN.bossX,y:FLOOR,w:l.boss==='brother'?91:l.boss==='son'?86:77,h:l.boss==='son'?194:l.boss==='brother'?142:134,vx:0,vy:0,hp:l.hp,maxHp:l.hp,
+    return {kind:l.boss,x:map.bossX,y:FLOOR,w:l.boss==='brother'?91:l.boss==='son'?86:77,h:l.boss==='son'?194:l.boss==='brother'?142:134,vx:0,vy:0,hp:l.hp,maxHp:l.hp,
       facing:-1,face:-1,mode:'standby',timer:0,phase:0,active:false,surrendered:false,downTime:0,
       pattern:'',pose:'idle',openingHits:0,flash:0,grounded:true,hitThis:false,hazardMade:false};
   }
   function loadLevel(index, keepStarted=false) {
     const l=LEVELS[index];
+    map=l.map??CHINATOWN;s.levelWidth=map.width;
+    s.tea.x=map.teaX;s.gate.x=map.gateX;s.exit.x=map.exitX;
     s.streetWaves=null;
     s.level=index;s.levelId=l.id;s.levelTitle=l.title;s.routeMarkers=(l.markers??[]).map(o=>({...o}));s.beat=index===0?'learn':'';s.player=freshPlayer();s.platforms=levelPlatforms(l);
     s.foes=l.enemies.map((x,i)=>({kind:l.enemy,x,id:i,home:x,rest:i%2?70:55,hp:l.enemy==='toolbox'||(index===0&&[4,8].includes(i))?2:1,pace:l.speed,variant:l.rivals?.[i]??'a',
@@ -143,7 +147,7 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
   function sweepBody(a,dt,gravity,allowWalls=true) {
     const beforeX=a.x, beforeY=a.y;
     a.vy=Math.min(1450,a.vy+gravity*dt);
-    a.x=clamp(a.x+a.vx*dt,a.w*.5,LEVEL_W-a.w*.5);
+    a.x=clamp(a.x+a.vx*dt,a.w*.5,map.width-a.w*.5);
     const walls=allowWalls?colliders():[];
     for(const f of walls) {
       if(a.y<=f.y || a.y-a.h>=f.y+f.h)continue;
@@ -171,7 +175,7 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     s.player.power=previous.power;s.player.powered=previous.power>0;
     if(s.player.powered){s.player.w=s.player.powerW;s.player.h=s.player.powerH;}
     s.player.checkpoint=cp;
-    s.cameraX=clamp(cp-400,0,LEVEL_W-VIEW_W);s.deaths++;
+    s.cameraX=clamp(cp-400,0,map.width-VIEW_W);s.deaths++;
     if(combat){s.boss=freshBoss();s.hazards=[];s.exit.active=false;s.gate.active=false; stage(3);}
     announce('Back on your feet.', 'hurt',1.25);emit('respawn',{x:cp});
   }
@@ -402,12 +406,12 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     const b=s.boss;
     if(!b.active||b.surrendered||a.targets.has('boss')||b.flash>0||!hits(b))return;
     a.targets.add('boss');
-    if(!['recover','stagger'].includes(b.mode)||(b.kind==='son'&&b.openingHits>=2)){
+    if(!['recover','stagger'].includes(b.mode)||(['son','sister'].includes(b.kind)&&b.openingHits>=2)){
       const impact=s.level===0?impactAt(p,a,b,true):null;
       s.hitstop=.033;burst(impact?.x??b.x,impact?.y??b.y-92,8,'block',p.facing);emit('block',{x:b.x,y:b.y-85,impact});return;
     }
     const impact=s.level===0?impactAt(p,a,b):null;
-    b.openingHits++;b.hp=Math.max(0,b.hp-(a.boosted?2:1));b.flash=.20;b.x=clamp(b.x+p.facing*20,CHINATOWN.arenaLeft,CHINATOWN.arenaRight);
+    b.openingHits++;b.hp=Math.max(0,b.hp-(a.boosted?2:1));b.flash=.20;b.x=clamp(b.x+p.facing*20,map.arenaLeft,map.arenaRight);
     b.mode='stagger';b.timer=b.kind==='son'?.49:.62;b.pose='stagger';s.hitstop=.09;s.shake=.19;
     burst(impact?.x??b.x,impact?.y??b.y-87,a.boosted?25:16,'spark',p.facing);
     emit('hit',{kind:b.kind,x:b.x,y:b.y-85,boss:true,hp:b.hp,boosted:a.boosted,impact});
@@ -431,13 +435,13 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     if(b.mode==='intro'){b.pose='idle';face(b,sign(p.x-b.x,b.facing));if(b.timer<=0)open();return;}
     if(b.mode==='approach'){
       b.pose='run';face(b,sign(p.x-b.x,b.facing));
-      if(distance>142){b.x=clamp(b.x+b.facing*Math.min(275*dt,Math.max(0,distance-133)),CHINATOWN.arenaLeft,CHINATOWN.arenaRight);return;}
+      if(distance>142){b.x=clamp(b.x+b.facing*Math.min(275*dt,Math.max(0,distance-133)),map.arenaLeft,map.arenaRight);return;}
       b.pattern=['flying-kicks','low-sweep','aerial-flip'][b.phase%3];
       const flip=b.pattern==='aerial-flip';
       b.mode='windup';b.pose='windup';b.timer=flip?.86:b.pattern==='flying-kicks'?.63:.76;
       b.laneStart=b.x;
       // The flip marks one landing point, locks it before the jump, and never tracks Dad in the air.
-      b.laneEnd=clamp(flip?p.x:b.x+b.facing*(b.pattern==='flying-kicks'?285:174),CHINATOWN.arenaLeft,CHINATOWN.arenaRight);
+      b.laneEnd=clamp(flip?p.x:b.x+b.facing*(b.pattern==='flying-kicks'?285:174),map.arenaLeft,map.arenaRight);
       b.attackDuration=flip?.94:b.pattern==='flying-kicks'?.59:.45;b.lastBeat=-1;b.hitThis=false;
       emit('bossWarn',{x:b.x,y:b.y,boss:b.kind,pattern:b.pattern,laneStart:b.laneStart,laneEnd:b.laneEnd,duration:b.timer,beats:b.pattern==='flying-kicks'?3:1});return;
     }
@@ -500,16 +504,17 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
       h.x+=h.vx*dt;h.ttl-=dt;
       if(overlaps(p,h,-3,-5)){h.ttl=0;hurt(h.x,h.kind);}
     }
-    s.hazards=s.hazards.filter(h=>h.ttl>0&&h.x>CHINATOWN.gateX&&h.x<CHINATOWN.exitX+20);
+    s.hazards=s.hazards.filter(h=>h.ttl>0&&h.x>map.gateX&&h.x<map.exitX+20);
     b.flash=Math.max(0,b.flash-dt);b.timer-=dt;
     if(b.kind==='son'){sonBoss(dt,p,b);return;}
+    if(b.kind==='sister'){clockBoss(dt,p,b);return;}
     const v=b.phase%2;
     if(b.mode==='intro'){
       b.pose='idle';face(b,sign(p.x-b.x,b.facing));
       if(b.timer<=0){b.mode='approach';b.timer=.43;}
     }else if(b.mode==='approach'){
       b.pose='run';face(b,sign(p.x-b.x,b.facing));
-      b.x=clamp(b.x+b.facing*(b.kind==='brother'?103:142)*dt,CHINATOWN.arenaLeft,CHINATOWN.arenaRight);
+      b.x=clamp(b.x+b.facing*(b.kind==='brother'?103:142)*dt,map.arenaLeft,map.arenaRight);
       if(b.timer<=0||Math.abs(b.x-p.x)<146){
         b.mode='windup';b.pose='windup';b.timer=cfg.wind[v];face(b,sign(p.x-b.x,b.facing));b.pattern=cfg.pattern[v];
         emit('bossWarn',{x:b.x,y:b.y,pattern:b.pattern,boss:b.kind});
@@ -523,7 +528,7 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     }else if(b.mode==='attack'){
       const time=cfg.attack[v]-b.timer;
       b.vx=b.facing*cfg.run[v];
-      b.x=clamp(b.x+b.vx*dt,CHINATOWN.arenaLeft,CHINATOWN.arenaRight);
+      b.x=clamp(b.x+b.vx*dt,map.arenaLeft,map.arenaRight);
       if(cfg.lift[v]){b.y+=b.vy*dt;b.vy+=v&&b.kind==='sister'?2050*dt:1850*dt;b.y=Math.min(FLOOR,b.y);}
       if((b.pattern==='stomp'&&time>.34)||(b.pattern==='tea-puff'&&time>.14))makeHazard(b);
       const reach=b.kind==='son'?{...b,x:b.x+b.facing*(v?29:19),w:b.w+(v?34:22),h:v?b.h*.72:b.h}:b;
@@ -534,6 +539,33 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     }else if(b.mode==='recover'||b.mode==='stagger'){
       if(b.timer<=0){b.phase++;b.mode='approach';b.pose='idle';b.timer=.42;}
     }
+  }
+  function clockBoss(dt,p,b) {
+    const vault=b.phase%2===1, duration=vault?.65:.40, wind=vault?.94:.75;
+    const say=()=>({x:b.x,y:b.y,boss:b.kind,pattern:b.pattern,laneStart:b.laneStart,laneEnd:b.laneEnd});
+    if(b.mode==='intro'){
+      b.pose='idle';face(b,sign(p.x-b.x,b.facing));
+      if(b.timer<=0){b.mode='approach';b.timer=.40;}
+    }else if(b.mode==='approach'){
+      b.pose='run';face(b,sign(p.x-b.x,b.facing));
+      const distance=Math.abs(p.x-b.x);
+      if(distance>142){b.x=clamp(b.x+b.facing*Math.min(292*dt,Math.max(0,distance-133)),map.arenaLeft,map.arenaRight);}
+      if(distance<=142||(distance<205&&b.timer<=0)){
+        b.mode='windup';b.pose=vault?'vault-windup':'dash-windup';b.timer=wind;b.pattern=vault?'vault':'dash';b.startX=b.x;
+        b.laneStart=b.x;b.laneEnd=clamp(vault?p.x:b.x+b.facing*242,map.arenaLeft,map.arenaRight);
+        emit('bossWarn',{...say(),duration:wind});
+      }
+    }else if(b.mode==='windup'){
+      if(b.timer<=0){b.mode='attack';b.timer=duration;b.hitThis=false;b.lastBeat=-1;b.pose=vault?'jump':'strike';emit('bossAttack',{...say(),duration});}
+    }else if(b.mode==='attack'){
+      const t=clamp(1-b.timer/duration,0,1);
+      const q=vault?Math.min(1,t/.83):t;
+      b.x=lerp(b.startX,b.laneEnd,q);b.y=FLOOR-(vault?Math.sin(Math.PI*q)*150:0);
+      if(t>=(vault?.83:.16)&&b.lastBeat===-1){b.lastBeat=1;emit('bossBeat',{...say(),beat:1,beats:1});}
+      const hitbox=vault?{x:b.laneEnd,y:FLOOR,w:112,h:75}:{x:b.x,y:FLOOR,w:94,h:81};
+      if(!b.hitThis&&t>=(vault?.83:.16)&&overlaps(p,hitbox,0,-6)){b.hitThis=true;hurt(b.x,b.pattern);}
+      if(b.timer<=0){b.mode='recover';b.pose='recover';b.openingHits=0;b.y=FLOOR;b.timer=vault?1.57:1.45;emit('bossRecover',{...say(),duration:b.timer});}
+    }else if((b.mode==='recover'||b.mode==='stagger')&&b.timer<=0){b.phase++;b.mode='approach';b.pose='idle';b.timer=.32;}
   }
   function world(dt) {
     const p=s.player,l=LEVELS[s.level];
@@ -549,26 +581,27 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     if(p.x>1450&&s.chapter<2)stage(2);
     if(p.x>2330&&s.chapter<3)stage(3);
     for(const x of (s.level===0?[1100,1960,2930,3670,4470]:l.safe))if(p.x>x+5&&p.y>565&&p.grounded) checkpoint(x);
-    if(p.x>CHINATOWN.encounterX&&s.chapter<=3&&!s.boss.surrendered&&!s.bossEncounterPending){
-      checkpoint(CHINATOWN.encounterX-34);
-      if(cinematicBoss&&!s.bossEncounterPlayed){
+    if(p.x>map.encounterX&&s.chapter<=3&&!s.boss.surrendered&&!s.bossEncounterPending){
+      checkpoint(map.encounterX-34);
+      if(s.level===0&&cinematicBoss&&!s.bossEncounterPlayed){
         p.vx=0;p.vy=0;p.attack=null;p.pose='idle';
         s.bossEncounterPending=true;s.stage='encounter';s.objective='Dad reaches the tea house.';
-        s.cameraX=clamp(p.x-VIEW_W*.40,0,LEVEL_W-VIEW_W);
+        s.cameraX=clamp(p.x-VIEW_W*.40,0,map.width-VIEW_W);
         emit('bossEncounter',{x:p.x,y:p.y,boss:s.boss.kind});
       }else activateBossFight();
     }
-    if(s.boss.surrendered&&p.x>CHINATOWN.finishX&&!s.finished){
+    if(s.boss.surrendered&&p.x>map.finishX&&!s.finished){
       p.vx=0;p.attack=null;p.pose='idle';stage(6);
       const final=s.level===PLAYABLE_LEVEL_COUNT-1;
-      if(final){s.stage='finished';s.objective='Dad recovered his mug.';s.finished=true;s.mugRecovered=true;}
-      announce(final?'Dad found his mug behind the gate.':'Tea is served. Take a breather.', 'win',8);
+      if(final){s.stage='finished';s.objective=s.level===1?'Dad has the tea.':'Dad recovered his mug.';s.finished=true;}
+      if(s.level===0)s.mugRecovered=true;
+      announce(s.level===1?'Dad recovered his tea.':final?'Dad found his mug behind the gate.':'Tea is served. Take a breather.', 'win',8);
       burst(s.tea.x,s.tea.y-96,35,'party');
       emit('finish',{x:s.tea.x,y:s.tea.y,batteries:s.batteries,elapsed:s.elapsed,final});
       emit('levelClear',{elapsed:s.elapsed,final});
       if(final)emit('campaignFinish',{elapsed:s.campaignElapsed});
     }
-    const target=clamp(p.x-VIEW_W*(s.boss.active?.48:.40)+p.vx*.12,0,LEVEL_W-VIEW_W);
+    const target=clamp(p.x-VIEW_W*(s.boss.active?.48:.40)+p.vx*.12,0,map.width-VIEW_W);
     s.cameraX=lerp(s.cameraX,target,1-Math.exp(-dt*5.2));
   }
   function activateBossFight(){

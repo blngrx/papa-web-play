@@ -6,7 +6,7 @@ import {mountTrainEncounter} from './train-encounter.js?v=arcade-boot-02';
 import {mountTrainEpilogue} from './train-epilogue.js?v=campaign-01';
 import {createTeaFlow} from './tea-flow.js?v=arcade-boot-02';
 import {createStreetAudio} from './street-audio.js?v=arcade-boot-02';
-import {createGame,CHINATOWN} from './gameplay.js?v=campaign-01';
+import {createGame,CHINATOWN,CLOCK_CORRIDOR} from './gameplay.js?v=clock-corridor-01';
 import {createInput} from './input.js?v=boot-click-01';
 import {createCutscene} from './cutscene.js?v=intro-ready-01';
 import {createIntroLoader} from './intro-loader.js?v=son-boss-01';
@@ -26,8 +26,9 @@ function makeHeart(full){
  return svg;
 }
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
-const image=(f)=>{const a=new Image();if(/^(gi-|son-stage-)/.test(f))a.fetchPriority='high';a.dataset.source='assets/'+f+'?v='+(f.startsWith('son-stage-')?'campaign-01':'stage-05');if(fieldCritical(f.slice(0,-5)))a.src=a.dataset.source;return a;};
-const frames=Object.fromEntries(['chinatown-panorama','chinatown-railway','train-glass-icon','street-home','street-clock','street-port','street-tea','street-stone','porch-v3','bench-v3','bridge-v3','terrace-v3','workshop','clocks','garden','dock','dad-idle','dad-run','dad-jump','dad-punch','dad-power','dad-wave','dad-run0','dad-run1','dad-run2','dad-run3','dad-wind','dad-drink','dad-low-wind','dad-low-hit','dad-low-return','power-low-wind','power-low-hit','power-low-return','dad-high-wind','dad-high-hit','dad-high-return','power-high-wind','power-high-hit','power-high-return','son-idle','son-guard','son-win','son-idle-v4','son-guard-v4','son-win-v4','son-dash','son-vault','son-reel','son-idle-v5','son-guard-v5','son-win-v5','son-dash-v5','son-vault-v5','son-reel-v5','son-kf-guard','son-kf-kick','son-kf-palm','son-train-idle','son-train-guard','son-train-win','sister-idle','sister-win','brother-idle','brother-win','mum-idle','mum-win','robot','flyer','toolbox','teapot','table','mug','sparrer-idle','sparrer-guard','sparrer-strike','sparrer-recover','sparrer-reel','sparrer-down','son-stage-idle','son-stage-guard','son-stage-leap','son-stage-kick','son-stage-recover','son-stage-surrender','son-stage-sweep','gi-dad-drink','gi-dad-high-hit','gi-dad-high-return','gi-dad-high-wind','gi-dad-idle','gi-dad-jump','gi-dad-low-hit','gi-dad-low-return','gi-dad-low-wind','gi-dad-power','gi-dad-punch','gi-dad-run','gi-dad-run0','gi-dad-run1','gi-dad-run2','gi-dad-run3','gi-dad-stand','gi-dad-walk0','gi-dad-walk1','gi-dad-walk2','gi-dad-walk3','gi-dad-wave','gi-dad-wind','gi-power-high-hit','gi-power-high-return','gi-power-high-wind','gi-power-low-hit','gi-power-low-return','gi-power-low-wind',...['b','c'].flatMap(variant=>['idle','guard','strike','recover','reel','down'].map(pose=>'sparrer-'+variant+'-'+pose))].map(n=>[n,image(n+'.webp')]));
+const clockArt=new Set(['clocks','clock-c2-arena','flyer','sister-idle','sister-win','sister-c2-dash-wind','sister-c2-dash','sister-c2-vault','sister-c2-recover']);
+const image=(f)=>{const a=new Image();if(/^(gi-|son-stage-)/.test(f))a.fetchPriority='high';a.dataset.source='assets/'+f+'?v='+((f.startsWith('sister-c2-')||f.startsWith('clock-c2-'))?'clock-corridor-01':f.startsWith('son-stage-')?'campaign-01':'stage-05');if(fieldCritical(f.slice(0,-5))||clockArt.has(f.slice(0,-5)))a.src=a.dataset.source;return a;};
+const frames=Object.fromEntries(['chinatown-panorama','chinatown-railway','train-glass-icon','street-home','street-clock','street-port','street-tea','street-stone','porch-v3','bench-v3','bridge-v3','terrace-v3','workshop','clocks','clock-c2-arena','garden','dock','dad-idle','dad-run','dad-jump','dad-punch','dad-power','dad-wave','dad-run0','dad-run1','dad-run2','dad-run3','dad-wind','dad-drink','dad-low-wind','dad-low-hit','dad-low-return','power-low-wind','power-low-hit','power-low-return','dad-high-wind','dad-high-hit','dad-high-return','power-high-wind','power-high-hit','power-high-return','son-idle','son-guard','son-win','son-idle-v4','son-guard-v4','son-win-v4','son-dash','son-vault','son-reel','son-idle-v5','son-guard-v5','son-win-v5','son-dash-v5','son-vault-v5','son-reel-v5','son-kf-guard','son-kf-kick','son-kf-palm','son-train-idle','son-train-guard','son-train-win','sister-idle','sister-win','sister-c2-dash-wind','sister-c2-dash','sister-c2-vault','sister-c2-recover','brother-idle','brother-win','mum-idle','mum-win','robot','flyer','toolbox','teapot','table','mug','sparrer-idle','sparrer-guard','sparrer-strike','sparrer-recover','sparrer-reel','sparrer-down','son-stage-idle','son-stage-guard','son-stage-leap','son-stage-kick','son-stage-recover','son-stage-surrender','son-stage-sweep','gi-dad-drink','gi-dad-high-hit','gi-dad-high-return','gi-dad-high-wind','gi-dad-idle','gi-dad-jump','gi-dad-low-hit','gi-dad-low-return','gi-dad-low-wind','gi-dad-power','gi-dad-punch','gi-dad-run','gi-dad-run0','gi-dad-run1','gi-dad-run2','gi-dad-run3','gi-dad-stand','gi-dad-walk0','gi-dad-walk1','gi-dad-walk2','gi-dad-walk3','gi-dad-wave','gi-dad-wind','gi-power-high-hit','gi-power-high-return','gi-power-high-wind','gi-power-low-hit','gi-power-low-return','gi-power-low-wind',...['b','c'].flatMap(variant=>['idle','guard','strike','recover','reel','down'].map(pose=>'sparrer-'+variant+'-'+pose))].map(n=>[n,image(n+'.webp')]));
 function ready(im){if(im&&!im.src&&im.dataset.source)im.src=im.dataset.source;return im?.complete&&im.naturalWidth;}
 function rect(x,y,w,h,fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h);}
 function poly(a,fill){ctx.beginPath();ctx.moveTo(a[0][0],a[0][1]);for(const pt of a.slice(1))ctx.lineTo(...pt);ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
@@ -99,7 +100,7 @@ const arcade=createArcadeBoot({
   {key:'intro',label:'Вступление готово',load:async({signal,manual})=>(await intro.prepare({signal,timeoutMs:40000,retry:manual})).ready},
   {key:'encounter',label:'Сцена с сыном готова',load:({manual})=>encounterFlow.warm(manual)},
   {key:'epilogue',label:'Финальная сцена готова',load:({manual})=>teaFlow.warm(manual)},
-  ...Object.entries(frames).filter(([name])=>fieldCritical(name)).map(([key,im])=>residentImageJob(key,im)),
+  ...Object.entries(frames).filter(([name])=>fieldCritical(name)||clockArt.has(name)).map(([key,im])=>residentImageJob(key,im)),
   ...Object.keys(audioManifest).map(name=>({key:'sound:'+name,label:'Звуки готовы',load:({signal,manual})=>recordings.preload(name,signal,manual)}))
  ]
 });
@@ -141,14 +142,16 @@ function cutsceneSound(key){
  const q=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();q.buffer=b;f.type='lowpass';f.frequency.value=hz;v.gain.value=vol;
  q.connect(f).connect(v).connect(ac.destination);q.start(t);
 }
-function event(type,detail){if(typeof type==='object'){detail=type;type=type.type;}if(type==='reset'){teaFlow.reset();encounterFlow.reset();bossWarning=null;}
- if(type==='bossEncounter'){encounterFlow.start();return;}
+function event(type,detail){if(typeof type==='object'){detail=type;type=type.type;}if(type==='reset'){teaFlow.reset();encounterFlow.reset();bossWarning=null;if(active){clearTimeout(chapterCardTimer);loadingChapter=false;get('level-card').hidden=true;restoreLevelCard();}}
+ if(type==='bossEncounter'&&detail.level===0){encounterFlow.start();return;}
  if(type==='bossWarn'){
   bossWarning={left:Math.min(detail.laneStart??detail.x,detail.laneEnd??detail.x),right:Math.max(detail.laneStart??detail.x,detail.laneEnd??detail.x),x:detail.x,pattern:detail.pattern,end:now+(detail.duration??.75)};
-  if(s?.level===0)recordings.cue('boss-stance');
+  if(detail.level===0)recordings.cue('boss-stance');
+  else if(detail.level===1)recordings.cue(detail.pattern==='vault'?'notice':'boss-stance',{volume:.75});
  }
  if(type==='bossAttack'){
-  if(detail?.pattern==='aerial-flip'){
+  if(detail.level===1){recordings.cue(detail.pattern==='vault'?'boss-launch':'boss-flip-swish',{volume:.71});}
+  else if(detail?.pattern==='aerial-flip'){
     recordings.cue('boss-flip-swish');
     recordings.cue((bossVoiceIndex++%2)?'boss-kiai-1-short':'boss-kiai-2',{volume:.74});
   }else if(detail?.pattern==='low-sweep'){
@@ -158,16 +161,37 @@ function event(type,detail){if(typeof type==='object'){detail=type;type=type.typ
     if(detail?.pattern==='flying-kicks')recordings.cue((bossVoiceIndex++%2)?'boss-kiai-1-short':'boss-kiai-2',{rate:.94,volume:.77});
   }
  }
- if(type==='bossBeat')recordings.cue(detail?.pattern==='low-sweep'?'boss-flip-swish':detail?.pattern==='aerial-flip'?'boss-landing':'boss-kick-'+Math.max(1,Math.min(3,Number(detail.beat)||1)));
+ if(type==='bossBeat'&&detail.level===1&&detail.pattern==='dash')recordings.cue('foot-a',{volume:.84});
+ if(type==='bossBeat'&&detail.level===0)recordings.cue(detail?.pattern==='low-sweep'?'boss-flip-swish':detail?.pattern==='aerial-flip'?'boss-landing':'boss-kick-'+Math.max(1,Math.min(3,Number(detail.beat)||1)));
  if(type==='bossRecover'){bossWarning=null;if(detail?.pattern!=='aerial-flip')recordings.cue('boss-landing');}
  if(type==='bossDefeat')bossWarning=null;
  if(type==='pickup'&&detail?.kind==='tea')toast(detail.healed?'ЧАЙ  +1 СЕРДЦЕ':'ЧАЙ  +1');
  if(type==='pickup'&&detail?.kind==='bun')toast('БАО  +1');
  const sample=type==='hit'&&detail?.boosted?'heavy-hit':type;if(type!=='finish'&&!recordings.cue(sample,{rate:type==='punch'&&detail?.low?0.94:1}))beep(type);if(type==='bossIntro'||type==='bossDefeat'){
  const k=['son','sister','brother','mum'][detail?.level??0];toast(familyLabels[k]+': «'+(type==='bossIntro'?eventIntro[k]:eventWin[k])+'»');
- }else if(type==='waveClear'){toast('ПУТЬ ОТКРЫТ →');if(!D)kick=2;}else if(type==='levelStart'){toast('УРОВЕНЬ '+String((detail?.level??0)+1).padStart(2,'0')+' · '+levelNames[detail?.level??0]);}else toast(txt[type]);if(type==='powerStart'){flash=.38;kick=4}if(type==='hit'||type==='hurt')kick=D?0:6;if(type==='bossDefeat')flash=.13;}
+ }else if(type==='levelStart'&&detail.level===1){clockLevelCard();}else if(type==='waveClear'){toast('ПУТЬ ОТКРЫТ →');if(!D)kick=2;}else if(type==='levelStart'){toast('УРОВЕНЬ '+String((detail?.level??0)+1).padStart(2,'0')+' · '+levelNames[detail?.level??0]);}else toast(txt[type]);if(type==='powerStart'){flash=.38;kick=4}if(type==='hit'||type==='hurt')kick=D?0:6;if(type==='bossDefeat')flash=.13;}
 const loop=createGame({onEvent:event,cinematicBoss:true});
-const s=loop.state;clearTimeout(timer);get('toast').classList.remove('show');
+const s=loop.state;clearTimeout(timer);
+let chapterCardTimer;
+const clockLevelCard=()=>{
+ raw.clearActionEdges?.();bossWarning=null;loadingChapter=true;
+ get('stage').dataset.chapter='2';
+ const card=get('level-card');card.querySelector('p').innerHTML='<span></span> УРОВЕНЬ 02 <span></span>';
+ card.querySelector('strong').textContent='ЧАСОВОЙ КОРИДОР';
+ card.querySelector('small').textContent='ДЕЛО № 02 · ЧАЙ У СЕСТРЫ';
+ card.setAttribute('aria-label','Уровень два. Часовой коридор.');
+ c.setAttribute('aria-label','Игровое поле: Часовой коридор, отец ищет чай');
+ card.style.backgroundImage='url('+frames.clocks.src+')';card.hidden=false;get('modal').hidden=true;
+ clearTimeout(chapterCardTimer);chapterCardTimer=setTimeout(()=>{if(s.level!==1)return;card.hidden=true;loadingChapter=false;entrance=.48;raw.clearActionEdges?.();c.focus({preventScroll:true});},1200);
+};
+function restoreLevelCard(){
+ delete get('stage').dataset.chapter;
+ const card=get('level-card');card.querySelector('p').innerHTML='<span></span> УРОВЕНЬ 01 <span></span>';
+ card.querySelector('strong').textContent='ЧАЙНАТАУН';card.querySelector('small').textContent='ДЕЛО № 01 · ПРОПАВШИЙ СТАКАН';
+ card.setAttribute('aria-label','Уровень один. Чайна-таун.');card.style.backgroundImage='url('+frames['chinatown-railway'].src+')';
+ c.setAttribute('aria-label','Игровое поле: Чайна-таун, отец и пропавшая кружка');
+}
+get('toast').classList.remove('show');
 function sceneName(x){return x<1450?'workshop':x<2600?'clocks':'garden';}
 function drawPanels(cam,time){
  const col=ctx.createLinearGradient(0,0,0,G);col.addColorStop(0,'#1c373b');col.addColorStop(.7,'#473831');col.addColorStop(1,'#172329');rect(0,0,W,H,col);
@@ -176,7 +200,8 @@ function drawPanels(cam,time){
  const theme=allThemes[active?s.level||0:0];
  const sections=special?[['street-home',0,1010],['street-clock',1010,2020],['street-port',2020,2980],['street-tea',2980,4235]]:[[theme[0],0,1450],[theme[1],1450,2600],[theme[2],2600,4200]];
  const panorama=special&&(ready(frames['chinatown-railway'])?frames['chinatown-railway']:frames['chinatown-panorama']);
- if(active&&s.level===0&&streetDepth.draw(ctx,cam,W,G,{reduced:D})){}
+ if(active&&s.level===1&&drawClockCorridor(cam,time)){}
+ else if(active&&s.level===0&&streetDepth.draw(ctx,cam,W,G,{reduced:D})){}
  else if(ready(panorama)){ctx.imageSmoothingEnabled=false;ctx.drawImage(panorama,-cam,3,CHINATOWN.width,622);}
  else for(const [name,l,r] of sections){const x=l-cam;if(r-cam< -40||x>W+40)continue;
   const im=frames[name];ctx.save();ctx.beginPath();ctx.rect(x-1,0,r-l+2,G+3);ctx.clip();
@@ -201,6 +226,21 @@ function drawPanels(cam,time){
   const h=(i*173+.39*cam)%1320,k=(i*353)%570,px=(h+Math.sin(.61*time+i)*15)%1320,py=(k+time*(4+i%3))%590;
   rect(px,py,i%5===0?2:1,1,`rgba(255,215,155,${.23+.16*Math.sin(i+time*.9)})`);
  }
+}
+function drawClockCorridor(cam,time){
+ const base=frames.clocks;if(!ready(base))return false;
+ const arena=frames['clock-c2-arena'];
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(base,-cam-60,0,2540,G+5);
+ if(ready(arena))ctx.drawImage(arena,2230-cam,0,2130,G+5);
+ // Existing artwork dials are landscape anchors; a separate soft brass
+ // guide glow announces the fight without obstructing the ground line.
+ const x=CLOCK_CORRIDOR.bossX-cam,rad=ctx.createRadialGradient(x,300,30,x,300,390);
+ rad.addColorStop(0,'#d7ad6544');rad.addColorStop(1,'#d7ad6500');rect(x-400,0,800,G,rad);
+ if(!D)for(let i=0;i<11;i++){const y=108+(i*137)%390+Math.sin(time*.67+i)*9;
+   rect(((cam*.27+i*157)%1500)-72,y,2,2,i%3?'#dfb2675c':'#f1d08abb');
+ }
+ ctx.restore();return true;
 }
 function ground(cam){
  const g=ctx.createLinearGradient(0,G-4,0,H+32),first=s.level===0;
@@ -328,6 +368,13 @@ function actor(a,kind,time){
  let f=kind;const enemyBoss=kind==='son',bossId=enemyBoss?(a.kind||'son'):kind;
  if(kind==='dad')f=boosted?'dad-power':atk==='drink'&&ready(frames['dad-drink'])?'dad-drink':atk==='windup'&&ready(frames['dad-wind'])?'dad-wind':attacking&&!['windup','recovery'].includes(atk)?'dad-punch':inAir?'dad-jump':run?(ready(frames['dad-run0'])?'dad-run'+(a.walkPhase||0):'dad-run'):'dad-idle';
  if(enemyBoss)f=a.defeated||a.surrendered||a.mode==='surrender'?bossId+'-win':bossId==='son'&&(a.mode==='windup'||atk==='recover'||attacking)?'son-guard':bossId+'-idle';
+ if(kind==='dad'&&s.level===1&&inAir&&!attacking)f='dad-jump';
+ if(enemyBoss&&bossId==='sister'&&s.level===1){
+   if(a.mode==='windup'){f=a.pattern==='vault'?'sister-c2-recover':'sister-c2-dash-wind';h=a.pattern==='vault'?126:125;}
+   else if(a.mode==='attack'){f=a.pattern==='vault'?'sister-c2-vault':'sister-c2-dash';h=a.pattern==='vault'?120:116;}
+   else if(['recover','stagger'].includes(a.mode)){f='sister-c2-recover';h=126;}
+   else if(a.mode==='approach'&&a.pose==='run'){f='sister-c2-dash-wind';h=126;}
+ }
  if(enemyBoss&&bossId==='son'){
   if(s.level===0&&!bossRobes())f='son-train-idle';
   const activeOutfit=bossRobes();
@@ -401,7 +448,7 @@ function actor(a,kind,time){
  const authoredFace=enemyBoss||kind==='sparrer'?-dir:dir;
  const variant=f.startsWith('sparrer-')&&a.variant&&a.variant!=='a'?f.replace('sparrer-','sparrer-'+a.variant+'-'):null;
  if(variant&&ready(frames[variant]))f=variant;
- const npcAnchor={'son-stage-idle':.45,'son-stage-guard':.51,'son-stage-leap':.53,'son-stage-kick':.67,'son-stage-recover':.55,'son-stage-surrender':.51,'son-stage-sweep':.69, 'sparrer-idle':.49,'sparrer-guard':.60,'sparrer-strike':.53,'sparrer-recover':.52,'sparrer-reel':.61, 'sparrer-b-idle':.51,'sparrer-b-guard':.54,'sparrer-b-strike':.47,'sparrer-b-recover':.48,'sparrer-b-reel':.48, 'sparrer-c-idle':.54,'sparrer-c-guard':.53,'sparrer-c-strike':.55,'sparrer-c-recover':.47,'sparrer-c-reel':.50 };
+ const npcAnchor={'sister-c2-dash-wind':.53,'sister-c2-dash':.57,'sister-c2-vault':.52,'sister-c2-recover':.52,'son-stage-idle':.45,'son-stage-guard':.51,'son-stage-leap':.53,'son-stage-kick':.67,'son-stage-recover':.55,'son-stage-surrender':.51,'son-stage-sweep':.69, 'sparrer-idle':.49,'sparrer-guard':.60,'sparrer-strike':.53,'sparrer-recover':.52,'sparrer-reel':.61, 'sparrer-b-idle':.51,'sparrer-b-guard':.54,'sparrer-b-strike':.47,'sparrer-b-recover':.48,'sparrer-b-reel':.48, 'sparrer-c-idle':.54,'sparrer-c-guard':.53,'sparrer-c-strike':.55,'sparrer-c-recover':.47,'sparrer-c-reel':.50 };
  const poseShift=enemyBoss&&(a.mode==='attack'||a.mode==='stagger')?(a.mode==='attack'?dir*.05:-dir*.088):0;
  const recoil=kind==='dad'&&a.attack?.phase==='recovery'?-.030*dir:0;
  const fixedActor=s.level===0&&a.attack?.tip&&a.attack?.phase==='strike';
@@ -430,15 +477,20 @@ function render(time){
  drawPanels(cam,time);ground(cam);
  ctx.save();ctx.translate(-cam,0);
  for(const p of s.platforms??[])platform(p);
- if(bossWarning&&s.stage==='boss'&&bossWarning.end>=now&&s.boss?.mode==='windup'){
-   const isFlip=bossWarning.pattern==='aerial-flip',isSweep=bossWarning.pattern==='low-sweep';
+ const clockLanding=s.level===1&&s.boss?.pattern==='vault'&&s.boss?.mode==='attack';
+ if((bossWarning&&s.stage==='boss'&&bossWarning.end>=now&&s.boss?.mode==='windup')||(bossWarning&&clockLanding)){
+   const isFlip=bossWarning.pattern==='aerial-flip',isSweep=bossWarning.pattern==='low-sweep'||s.level===1&&bossWarning.pattern==='dash',isVault=s.level===1&&bossWarning.pattern==='vault';
    const landing=s.boss.laneEnd;
-   const x0=isFlip?landing-56:bossWarning.left,x1=isFlip?landing+56:bossWarning.right, k=clamp((bossWarning.end-now)*1.5,0,1);
+   const x0=isFlip||isVault?landing-56:bossWarning.left-(s.level===1?47:0),x1=isFlip||isVault?landing+56:bossWarning.right+(s.level===1?47:0), k=clamp((bossWarning.end-now)*1.5,0,1);
    const grad=ctx.createLinearGradient(0,G-28,0,G+10);
-   grad.addColorStop(0,'#e56a3900');grad.addColorStop(1,isFlip?'#eea230a9':'#e46f40a1');
+   grad.addColorStop(0,'#e56a3900');grad.addColorStop(1,isVault?'#5eaddda8':isFlip?'#eea230a9':'#e46f40a1');
    rect(x0,G-27,Math.max(40,x1-x0),30,grad);
    line([[x0,G-4],[x1,G-4]],isFlip||isSweep?'#ffe5aa':'#ffc99e',4);
    if(isFlip){line([[x0,G-15],[x0,G],[x1,G],[x1,G-15]],'#ffd47e',3);}
+   if(isVault){
+     ctx.save();ctx.beginPath();ctx.ellipse(landing,G-5,56,11,0,0,Math.PI*2);ctx.strokeStyle='#b8e3ff';ctx.lineWidth=3;ctx.stroke();ctx.restore();
+     line([[landing-8,G-22],[landing,G-12],[landing+8,G-22]],'#d5f1ff',3);
+   }
    for(let x=x0+16;x<x1-8;x+=36){
     const y=G-12;line([[x-7,y+6],[x,y-1],[x+7,y+6]],k>.4?'#ffe09e':'#ff9b72',2);
    }
@@ -485,7 +537,10 @@ function render(time){
   if(ready(frames.table))sprite('table',x,y+1,158);else{
   oval(x,y+3,70,10,'#161c1fa0');rect(x-43,y-61,7,60,'#583b33');rect(x+36,y-61,7,60,'#583b33');rect(x-57,y-69,114,11,'#cc9869');
   rect(x-49,y-61,98,12,'#713e36');rect(x-13,y-65,26,17,'#e1bd8d');}
-  sprite(ready(frames['train-glass-icon'])?'train-glass-icon':'mug',x,y-75,53);
+  if(s.level===1){
+    const y0=y-105;rect(x-21,y0,42,37,'#442d34');rect(x-19,y0+2,38,33,'#803735');rect(x-18,y0+1,36,5,'#cc8863');rect(x-15,y0+11,30,15,'#e5af7a');
+    ctx.fillStyle='#502e2c';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText('ЧАЙ',x,y0+22);
+  }else sprite(ready(frames['train-glass-icon'])?'train-glass-icon':'mug',x,y-75,53);
   for(let i=0;i<3;i++){const v=Math.sin(time*2+i);line([[x+i*6,y-100],[x+2+i*6+v*5,y-120-i*8]],'#ffecca8a',2);}
  }
  
@@ -519,12 +574,12 @@ function start(){
 function statePhase(){return s.stage??s.mode??s.status??'playing';}
 function setModal(phase){
  const modal=get('modal');const next=phase==='intermission';const done=['complete','finished','victory','won','win'].includes(phase),down=['dead','lost','gameover','defeat','retry'].includes(phase),paused=['pause','paused'].includes(phase)||s.paused===true;
- if(done&&(teaFlow.playing||teaFlow.start()))return;
+ if(s.level===0&&(next||done)&&(teaFlow.playing||teaFlow.start()))return;
  modal.hidden=!(next||done||down||paused);
  if(modal.hidden)return;
- get('modal-tag').textContent=next?'УРОВЕНЬ '+String(s.level+1).padStart(2,'0')+' ПРОЙДЕН':done?'ЧАЙНАТАУН ПРОЙДЕН':down?'НЕ БЕДА':'ПЕРЕРЫВ';
- get('modal-title').textContent=next?(s.level===0?'Кружка на месте.':'Чай подождёт.'):done?'Стакан вернулся.':down?'Ещё раз?':'Пауза';
- get('modal-copy').textContent=next?'Дальше: '+levelNames[s.level+1].toLowerCase()+'.':done?'Дома ждёт новое дело: сестра забрала чай. Продолжение следует.':down?'Нажми Start, чтобы повторить.':'На столе ещё тёплый чай.';
+ get('modal-tag').textContent=next?'УРОВЕНЬ '+String(s.level+1).padStart(2,'0')+' ПРОЙДЕН':done?(s.level===1?'ЧАСОВОЙ КОРИДОР ПРОЙДЕН':'ЧАЙНАТАУН ПРОЙДЕН'):down?'НЕ БЕДА':'ПЕРЕРЫВ';
+ get('modal-title').textContent=next?(s.level===0?'Кружка на месте.':'Чай подождёт.'):done?(s.level===1?'Чай возвращён.':'Стакан вернулся.'):down?'Ещё раз?':'Пауза';
+ get('modal-copy').textContent=next?'Дальше: '+levelNames[s.level+1].toLowerCase()+'.':done?(s.level===1?'Теперь можно заварить чай. Дальше — продолжение.':'Дома ждёт новое дело: сестра забрала чай. Продолжение следует.'):down?'Нажми Start, чтобы повторить.':'На столе ещё тёплый чай.';
  get('resume').textContent=next?'СЛЕДУЮЩИЙ УРОВЕНЬ':done?'СЫГРАТЬ ЕЩЁ':down?'ПОВТОРИТЬ':'ПРОДОЛЖИТЬ';get('restart').hidden=!paused;
 }
 function updateHUD(q){
@@ -534,6 +589,13 @@ function updateHUD(q){
  region.textContent=String((s.level||0)+1).padStart(2,'0')+' / '+levelNames[s.level||0];
  const pwr=pp.power||pp.powerTime||s.powerTime||0;
  objective.textContent=done?'Твой стакан на столе →':s.stage==='boss'?(s.boss?.mode==='recover'?'СЕЙЧАС: УДАР J / ЛКМ':s.boss?.pattern==='low-sweep'&&['windup','attack'].includes(s.boss.mode)?'ПРЫЖОК: ПРОБЕЛ':'УЙДИ С ЛИНИИ АТАКИ'):(pp.x||0)>CHINATOWN.gateX?'ЧАЙНАЯ ВПЕРЕДИ →':pwr||m?.collected||m?.taken?'Дойди до встречи →':'Найди стакан →';
+ if(s.level===1){
+  const b=s.boss,p=pp;
+  objective.textContent=done?'ЧАЙ НА СТОЛЕ →':s.stage==='boss'?
+    (['recover','stagger'].includes(b.mode)?'СЕЙЧАС: УДАР J / ЛКМ':b.mode==='windup'||b.mode==='attack'?
+    (b.pattern==='dash'?'ПЕРЕПРЫГНИ РЫВОК':'ВЫЙДИ ИЗ КРУГА'):'СЛЕДИ ЗА СЕСТРОЙ'):
+    (p.x>2180?'СЕСТРА В МАСТЕРСКОЙ →':p.x>650?'ПРОБЕЛ: ПРЫЖОК ЧЕРЕЗ ПРОВАЛ':'НАЙДИ СЕСТРУ →');
+ }
  if(s.level===0&&s.chapter<4){
   const w=s.streetWaves;
   if(m?.ready)objective.textContent='J / ЛКМ: выпить чай';
@@ -543,7 +605,7 @@ function updateHUD(q){
  }
  const hp=pp.hp??pp.health??5,max=pp.maxHp??pp.maxHealth??5,key=hp+'-'+max;
  if(hearts.dataset.key!==key){hearts.dataset.key=key;hearts.replaceChildren(...Array.from({length:Math.min(8,max)},(_,i)=>makeHeart(i<hp)));hearts.setAttribute('aria-label','Здоровье: '+hp+' из '+max);}
- const counters=get('snack-count'),snacks=s.snacks??{tea:0,bun:0};const labels='ЧАЙ '+snacks.tea+' · БАО '+snacks.bun;if(counters.textContent!==labels)counters.textContent=labels;
+ const counters=get('snack-count'),snacks=s.snacks??{tea:0,bun:0};const labels=s.level===0?'ЧАЙ '+snacks.tea+' · БАО '+snacks.bun:'ЗАПЧАСТИ '+s.batteries;if(counters.textContent!==labels)counters.textContent=labels;
  get('charge').hidden=!pwr;get('charge-bar').style.width=100*clamp(pwr/12,0,1)+'%';
  const st=statePhase()+'|'+s.paused+'|'+s.level;if(phase!==st){phase=st;setModal(statePhase());}
 }
@@ -554,7 +616,7 @@ function frame(timestamp){
  const q=raw.sample();if(viaUI){q.startPressed=true;viaUI=false;}
  if(arcade.ready&&!active&&!starting&&(q.startPressed||q.jumpPressed)){start();q.startPressed=false;q.jumpPressed=false;q.jump=false;}
  if(starting&&q.startPressed){if(!loadingChapter)intro.skip();q.startPressed=false;}
- if(encounterFlow.playing){if(q.startPressed)encounterFlow.skip();}else if(teaFlow.playing){if(q.startPressed)teaFlow.skip();}else if(active)loop.update(dt,q);recordings.ambience(active&&!s.paused&&!s.finished&&s.stage!=='encounter');updateHUD(q);render(now);requestAnimationFrame(frame);
+ if(loadingChapter){q.startPressed=false;}else if(encounterFlow.playing){if(q.startPressed)encounterFlow.skip();}else if(teaFlow.playing){if(q.startPressed)teaFlow.skip();}else if(active)loop.update(dt,q);recordings.ambience(active&&!s.paused&&!s.finished&&s.stage!=='encounter');updateHUD(q);render(now);requestAnimationFrame(frame);
 }
 function enterFullscreen(){
  const surface=document.querySelector('.game-shell');
@@ -564,7 +626,7 @@ function enterFullscreen(){
 }
 // Left click fires one punch only over the playable canvas, not UI overlays.
 c.addEventListener('pointerdown', e=>{
- if(e.pointerType!=='mouse'||e.button!==0||!active||starting||s.paused||s.finished||encounterFlow.playing||teaFlow.playing||!get('modal').hidden)return;
+ if(e.pointerType!=='mouse'||e.button!==0||!active||starting||loadingChapter||s.paused||s.finished||encounterFlow.playing||teaFlow.playing||!get('modal').hidden)return;
  e.preventDefault();c.focus({preventScroll:true});raw.punchOnce();
 });
 get('play').addEventListener('click',()=>{if(!arcade.ready)return;enterFullscreen();start();});
