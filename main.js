@@ -6,7 +6,7 @@ import {mountTrainEncounter} from './train-encounter.js?v=arcade-boot-02';
 import {mountTrainEpilogue} from './train-epilogue.js?v=campaign-01';
 import {createTeaFlow} from './tea-flow.js?v=arcade-boot-02';
 import {createStreetAudio} from './street-audio.js?v=arcade-boot-02';
-import {createGame,CHINATOWN,CLOCK_CORRIDOR,SNOWY_DOCK,DOCK_STOMP_RADIUS} from './gameplay.js?v=snowy-dock-01';
+import {createGame,CHINATOWN,CLOCK_CORRIDOR,SNOWY_DOCK,DOCK_STOMP_RADIUS,TEA_GARDEN,GARDEN_STEAM,GARDEN_SWEEP} from './gameplay.js?v=tea-veranda-01';
 import {createInput} from './input.js?v=boot-click-01';
 import {createCutscene} from './cutscene.js?v=intro-ready-01';
 import {createIntroLoader} from './intro-loader.js?v=son-boss-01';
@@ -28,8 +28,9 @@ function makeHeart(full){
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
 const clockArt=new Set(['clocks','clock-c2-arena','flyer','sister-idle','sister-win','sister-c2-dash-wind','sister-c2-dash','sister-c2-vault','sister-c2-recover']);
 const dockArt=new Set(['dock','toolbox',...['idle','rush-wind','rush-drive','stomp-land','stomp-recover','win'].map(p=>'brother-registered-'+p)]);
-const image=(f)=>{const a=new Image();if(/^(gi-|son-stage-)/.test(f))a.fetchPriority='high';a.dataset.source='assets/'+f+'?v='+((f.startsWith('sister-c2-')||f.startsWith('clock-c2-'))?'clock-corridor-01':f.startsWith('brother-registered-')?'snowy-dock-01':f.startsWith('son-stage-')?'campaign-01':'stage-05');if(fieldCritical(f.slice(0,-5))||clockArt.has(f.slice(0,-5))||dockArt.has(f.slice(0,-5)))a.src=a.dataset.source;return a;};
-const frames=Object.fromEntries(['chinatown-panorama','chinatown-railway','train-glass-icon','street-home','street-clock','street-port','street-tea','street-stone','porch-v3','bench-v3','bridge-v3','terrace-v3','workshop','clocks','clock-c2-arena','garden','dock','dad-idle','dad-run','dad-jump','dad-punch','dad-power','dad-wave','dad-run0','dad-run1','dad-run2','dad-run3','dad-wind','dad-drink','dad-low-wind','dad-low-hit','dad-low-return','power-low-wind','power-low-hit','power-low-return','dad-high-wind','dad-high-hit','dad-high-return','power-high-wind','power-high-hit','power-high-return','son-idle','son-guard','son-win','son-idle-v4','son-guard-v4','son-win-v4','son-dash','son-vault','son-reel','son-idle-v5','son-guard-v5','son-win-v5','son-dash-v5','son-vault-v5','son-reel-v5','son-kf-guard','son-kf-kick','son-kf-palm','son-train-idle','son-train-guard','son-train-win','sister-idle','sister-win','sister-c2-dash-wind','sister-c2-dash','sister-c2-vault','sister-c2-recover','brother-idle','brother-win',...[...dockArt].filter(name=>name.startsWith('brother-registered-')),'mum-idle','mum-win','robot','flyer','toolbox','teapot','table','mug','sparrer-idle','sparrer-guard','sparrer-strike','sparrer-recover','sparrer-reel','sparrer-down','son-stage-idle','son-stage-guard','son-stage-leap','son-stage-kick','son-stage-recover','son-stage-surrender','son-stage-sweep','gi-dad-drink','gi-dad-high-hit','gi-dad-high-return','gi-dad-high-wind','gi-dad-idle','gi-dad-jump','gi-dad-low-hit','gi-dad-low-return','gi-dad-low-wind','gi-dad-power','gi-dad-punch','gi-dad-run','gi-dad-run0','gi-dad-run1','gi-dad-run2','gi-dad-run3','gi-dad-stand','gi-dad-walk0','gi-dad-walk1','gi-dad-walk2','gi-dad-walk3','gi-dad-wave','gi-dad-wind','gi-power-high-hit','gi-power-high-return','gi-power-high-wind','gi-power-low-hit','gi-power-low-return','gi-power-low-wind',...['b','c'].flatMap(variant=>['idle','guard','strike','recover','reel','down'].map(pose=>'sparrer-'+variant+'-'+pose))].map(n=>[n,image(n+'.webp')]));
+const gardenArt=new Set(['garden','teapot','mum-win','mum-garden-idle',...['sweep','steam'].flatMap(a=>['wind','hit','recover'].map(p=>'mum-'+a+'-'+p))]);
+const image=(f)=>{const a=new Image();if(/^(gi-|son-stage-)/.test(f))a.fetchPriority='high';a.dataset.source='assets/'+f+'?v='+((f.startsWith('sister-c2-')||f.startsWith('clock-c2-'))?'clock-corridor-01':f.startsWith('brother-registered-')?'snowy-dock-01':f.startsWith('mum-')?'tea-veranda-01':f.startsWith('son-stage-')?'campaign-01':'stage-05');if(fieldCritical(f.slice(0,-5))||clockArt.has(f.slice(0,-5))||dockArt.has(f.slice(0,-5))||gardenArt.has(f.slice(0,-5)))a.src=a.dataset.source;return a;};
+const frames=Object.fromEntries(['chinatown-panorama','chinatown-railway','train-glass-icon','street-home','street-clock','street-port','street-tea','street-stone','porch-v3','bench-v3','bridge-v3','terrace-v3','workshop','clocks','clock-c2-arena','garden','dock','dad-idle','dad-run','dad-jump','dad-punch','dad-power','dad-wave','dad-run0','dad-run1','dad-run2','dad-run3','dad-wind','dad-drink','dad-low-wind','dad-low-hit','dad-low-return','power-low-wind','power-low-hit','power-low-return','dad-high-wind','dad-high-hit','dad-high-return','power-high-wind','power-high-hit','power-high-return','son-idle','son-guard','son-win','son-idle-v4','son-guard-v4','son-win-v4','son-dash','son-vault','son-reel','son-idle-v5','son-guard-v5','son-win-v5','son-dash-v5','son-vault-v5','son-reel-v5','son-kf-guard','son-kf-kick','son-kf-palm','son-train-idle','son-train-guard','son-train-win','sister-idle','sister-win','sister-c2-dash-wind','sister-c2-dash','sister-c2-vault','sister-c2-recover','brother-idle','brother-win',...[...dockArt].filter(name=>name.startsWith('brother-registered-')),'mum-idle','mum-win',...[...gardenArt].filter(name=>/^mum-(?!win$)/.test(name)),'robot','flyer','toolbox','teapot','table','mug','sparrer-idle','sparrer-guard','sparrer-strike','sparrer-recover','sparrer-reel','sparrer-down','son-stage-idle','son-stage-guard','son-stage-leap','son-stage-kick','son-stage-recover','son-stage-surrender','son-stage-sweep','gi-dad-drink','gi-dad-high-hit','gi-dad-high-return','gi-dad-high-wind','gi-dad-idle','gi-dad-jump','gi-dad-low-hit','gi-dad-low-return','gi-dad-low-wind','gi-dad-power','gi-dad-punch','gi-dad-run','gi-dad-run0','gi-dad-run1','gi-dad-run2','gi-dad-run3','gi-dad-stand','gi-dad-walk0','gi-dad-walk1','gi-dad-walk2','gi-dad-walk3','gi-dad-wave','gi-dad-wind','gi-power-high-hit','gi-power-high-return','gi-power-high-wind','gi-power-low-hit','gi-power-low-return','gi-power-low-wind',...['b','c'].flatMap(variant=>['idle','guard','strike','recover','reel','down'].map(pose=>'sparrer-'+variant+'-'+pose))].map(n=>[n,image(n+'.webp')]));
 function ready(im){if(im&&!im.src&&im.dataset.source)im.src=im.dataset.source;return im?.complete&&im.naturalWidth;}
 function rect(x,y,w,h,fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h);}
 function poly(a,fill){ctx.beginPath();ctx.moveTo(a[0][0],a[0][1]);for(const pt of a.slice(1))ctx.lineTo(...pt);ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
@@ -101,7 +102,7 @@ const arcade=createArcadeBoot({
   {key:'intro',label:'Вступление готово',load:async({signal,manual})=>(await intro.prepare({signal,timeoutMs:40000,retry:manual})).ready},
   {key:'encounter',label:'Сцена с сыном готова',load:({manual})=>encounterFlow.warm(manual)},
   {key:'epilogue',label:'Финальная сцена готова',load:({manual})=>teaFlow.warm(manual)},
-  ...Object.entries(frames).filter(([name])=>fieldCritical(name)||clockArt.has(name)||dockArt.has(name)).map(([key,im])=>residentImageJob(key,im)),
+  ...Object.entries(frames).filter(([name])=>fieldCritical(name)||clockArt.has(name)||dockArt.has(name)||gardenArt.has(name)).map(([key,im])=>residentImageJob(key,im)),
   ...Object.keys(audioManifest).map(name=>({key:'sound:'+name,label:'Звуки готовы',load:({signal,manual})=>recordings.preload(name,signal,manual)}))
  ]
 });
@@ -113,9 +114,9 @@ const touchKeys = new Set();
 const raw = createInput(window);
 const objective=get('objective'),region=get('region'),pad=get('pad'),hearts=get('hearts');
 const familyLabels={son:'СЫН',sister:'СЕСТРА',brother:'БРАТ',mum:'МАМА'};
-const eventIntro={son:'Пап, твой стакан здесь. Я только чай налил!',sister:'Догони меня, если сможешь!',brother:'Термос у меня. Посмотрим, кто устоит на льду!',mum:'Хорошо. Покажи, что умеет твоя кружка.'};
-const eventWin={son:'Забирай, пап. Я уже заварил чай.',sister:'Ладно, ты быстрый. Чаю?',brother:'Твоя взяла. Термос на ящике.',mum:'А фонарик-то и правда работает!'};
-const levelNames=['ЧАЙНАТАУН','ЧАСОВОЙ КОРИДОР','ЗИМНЯЯ ПРИСТАНЬ','ВЕРАНДА'];
+const eventIntro={son:'Пап, твой стакан здесь. Я только чай налил!',sister:'Догони меня, если сможешь!',brother:'Термос у меня. Посмотрим, кто устоит на льду!',mum:'Место за столом есть. Но чай по моим правилам.'};
+const eventWin={son:'Забирай, пап. Я уже заварил чай.',sister:'Ладно, ты быстрый. Чаю?',brother:'Твоя взяла. Термос на ящике.',mum:'Кружка, заварка, термос… Всё на месте. Зови всех к столу.'};
+const levelNames=['ЧАЙНАТАУН','ЧАСОВОЙ КОРИДОР','ЗИМНЯЯ ПРИСТАНЬ','ЧАЙНАЯ ВЕРАНДА'];
 const txt={
  jump:'',punch:'',hit:'',hurt:'',pickup:'',powerCharge:'ГОРЯЧИЙ ЧАЙ…',powerStart:'РЕЖИМ «ВСЁ ВКЛЮЧЕНО»',powerEnd:'',
  bossIntro:'СЫН: «ПАП, ГЛАВНОЕ — НЕ ПРОЛЕЙ ЧАЙ»',bossWarn:'',bossDefeat:'СЫН: «ЛАДНО, ТВОЯ ВЗЯЛА. ЧАЮ?»',finish:'',reset:'',pause:''
@@ -150,10 +151,13 @@ function event(type,detail){if(typeof type==='object'){detail=type;type=type.typ
   if(detail.level===0)recordings.cue('boss-stance');
   else if(detail.level===1)recordings.cue(detail.pattern==='vault'?'notice':'boss-stance',{volume:.75});
   else if(detail.level===2)recordings.cue(detail.pattern==='dock-stomp'?'boss-stance':'foot-b',{volume:.76});
+  else if(detail.level===3)recordings.cue(detail.pattern==='garden-steam'?'kettle':'foot-a',{volume:.55});
  }
  if(type==='bossAttack'){
   if(detail.level===1){recordings.cue(detail.pattern==='vault'?'boss-launch':'boss-flip-swish',{volume:.71});}
   else if(detail.level===2)recordings.cue(detail.pattern==='dock-stomp'?'boss-launch':'boss-flip-swish',{volume:.78});
+  else if(detail.level===3&&detail.pattern==='garden-sweep')recordings.cue('boss-flip-swish',{volume:.62});
+  else if(detail.level===3)recordings.cue('boss-sweep-breath',{volume:.45});
   else if(detail?.pattern==='aerial-flip'){
     recordings.cue('boss-flip-swish');
     recordings.cue((bossVoiceIndex++%2)?'boss-kiai-1-short':'boss-kiai-2',{volume:.74});
@@ -167,26 +171,33 @@ function event(type,detail){if(typeof type==='object'){detail=type;type=type.typ
  if(type==='bossBeat'&&detail.level===1&&detail.pattern==='dash')recordings.cue('foot-a',{volume:.84});
  if(type==='bossBeat'&&detail.level===0)recordings.cue(detail?.pattern==='low-sweep'?'boss-flip-swish':detail?.pattern==='aerial-flip'?'boss-landing':'boss-kick-'+Math.max(1,Math.min(3,Number(detail.beat)||1)));
  if(type==='bossBeat'&&detail.level===2){recordings.cue(detail.pattern==='dock-stomp'?'boss-landing':'foot-b',{volume:.86});if(detail.pattern==='dock-stomp')kick=D?0:9;}
- if(type==='bossRecover'){bossWarning=null;if(detail.level!==2&&detail?.pattern!=='aerial-flip')recordings.cue('boss-landing');}
+ if(type==='bossBeat'&&detail.level===3)recordings.cue(detail.pattern==='garden-steam'?'boss-flip-swish':'foot-b',{volume:.58});
+ if(type==='bossRecover'){bossWarning=null;if(detail.level===3&&detail.pattern==='garden-steam')recordings.cue('mug',{volume:.36});else if(detail.level<2&&detail?.pattern!=='aerial-flip')recordings.cue('boss-landing');}
  if(type==='bossDefeat')bossWarning=null;
+ if(type==='campaignFinish'&&detail.level===3){get('toast').classList.remove('show');clearTimeout(timer);}
  if(type==='pickup'&&detail?.kind==='tea')toast(detail.healed?'ЧАЙ  +1 СЕРДЦЕ':'ЧАЙ  +1');
  if(type==='pickup'&&detail?.kind==='bun')toast('БАО  +1');
  const sample=type==='hit'&&detail?.boosted?'heavy-hit':type;if(type!=='finish'&&!recordings.cue(sample,{rate:type==='punch'&&detail?.low?0.94:1}))beep(type);if(type==='bossIntro'||type==='bossDefeat'){
  const k=['son','sister','brother','mum'][detail?.level??0];toast(familyLabels[k]+': «'+(type==='bossIntro'?eventIntro[k]:eventWin[k])+'»');
- }else if(type==='levelStart'&&(detail.level===1||detail.level===2)){continuationCard(detail.level);}else if(type==='waveClear'){toast('ПУТЬ ОТКРЫТ →');if(!D)kick=2;}else if(type==='levelStart'){toast('УРОВЕНЬ '+String((detail?.level??0)+1).padStart(2,'0')+' · '+levelNames[detail?.level??0]);}else toast(txt[type]);if(type==='powerStart'){flash=.38;kick=4}if(type==='hit'||type==='hurt')kick=D?0:6;if(type==='bossDefeat')flash=.13;}
+ }else if(type==='levelStart'&&detail.level>0){continuationCard(detail.level);}else if(type==='waveClear'){toast('ПУТЬ ОТКРЫТ →');if(!D)kick=2;}else if(type==='levelStart'){toast('УРОВЕНЬ '+String((detail?.level??0)+1).padStart(2,'0')+' · '+levelNames[detail?.level??0]);}else toast(txt[type]);if(type==='powerStart'){flash=.38;kick=4}if(type==='hit'||type==='hurt')kick=D?0:6;if(type==='bossDefeat')flash=.13;}
 const loop=createGame({onEvent:event,cinematicBoss:true});
 const s=loop.state;clearTimeout(timer);
 let chapterCardTimer;
 const continuationCard=level=>{
  raw.clearActionEdges?.();bossWarning=null;loadingChapter=true;
+ if(level===3){get('toast').classList.remove('show');clearTimeout(timer);}
  get('stage').dataset.chapter=String(level+1);
- const clock=level===1,card=get('level-card'),num=clock?'02':'03';
+ const card=get('level-card'),num=String(level+1).padStart(2,'0');
+ const brief=[null,
+  ['ЧАЙ У СЕСТРЫ','Уровень два. Часовой коридор.','Игровое поле: Часовой коридор, отец ищет чай','clocks'],
+  ['ТЕРМОС У БРАТА','Уровень три. Зимняя пристань.','Игровое поле: Зимняя пристань, отец ищет термос','dock'],
+  ['ЧАЙ ДЛЯ ВСЕХ','Уровень четыре. Чайная веранда.','Игровое поле: Чайная веранда, отец готовит чай для всей семьи','garden']
+ ][level];
  card.querySelector('p').innerHTML='<span></span> УРОВЕНЬ '+num+' <span></span>';
  card.querySelector('strong').textContent=levelNames[level];
- card.querySelector('small').textContent='ДЕЛО № '+num+(clock?' · ЧАЙ У СЕСТРЫ':' · ТЕРМОС У БРАТА');
- card.setAttribute('aria-label',clock?'Уровень два. Часовой коридор.':'Уровень три. Зимняя пристань.');
- c.setAttribute('aria-label',clock?'Игровое поле: Часовой коридор, отец ищет чай':'Игровое поле: Зимняя пристань, отец ищет термос');
- card.style.backgroundImage='url('+frames[clock?'clocks':'dock'].src+')';card.hidden=false;get('modal').hidden=true;
+ card.querySelector('small').textContent='ДЕЛО № '+num+' · '+brief[0];
+ card.setAttribute('aria-label',brief[1]);c.setAttribute('aria-label',brief[2]);
+ card.style.backgroundImage='url('+frames[brief[3]].src+')';card.hidden=false;get('modal').hidden=true;
  clearTimeout(chapterCardTimer);chapterCardTimer=setTimeout(()=>{if(s.level!==level)return;card.hidden=true;loadingChapter=false;entrance=.48;raw.clearActionEdges?.();c.focus({preventScroll:true});},1200);
 };
 function restoreLevelCard(){
@@ -207,6 +218,7 @@ function drawPanels(cam,time){
  const panorama=special&&(ready(frames['chinatown-railway'])?frames['chinatown-railway']:frames['chinatown-panorama']);
  if(active&&s.level===1&&drawClockCorridor(cam,time)){}
  else if(active&&s.level===2&&drawSnowyDock(cam,time)){}
+ else if(active&&s.level===3&&drawTeaGarden(cam,time)){}
  else if(active&&s.level===0&&streetDepth.draw(ctx,cam,W,G,{reduced:D})){}
  else if(ready(panorama)){ctx.imageSmoothingEnabled=false;ctx.drawImage(panorama,-cam,3,CHINATOWN.width,622);}
  else for(const [name,l,r] of sections){const x=l-cam;if(r-cam< -40||x>W+40)continue;
@@ -268,6 +280,22 @@ function drawSnowyDock(cam,time){
  }
  ctx.restore();return true;
 }
+function drawTeaGarden(cam,time){
+ const plate=frames.garden;if(!ready(plate))return false;
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ const height=G+3,width=Math.ceil(height*plate.naturalWidth/plate.naturalHeight);
+ // The original panorama has its veranda at its left. Travel into that
+ // framing with a slow reverse background pan while world objects move right.
+ const t=clamp(cam/(TEA_GARDEN.width-W),0,1);
+ ctx.drawImage(plate,-Math.round((width-W)*(1-t)),0,width,height);
+ const wash=ctx.createLinearGradient(0,G-75,0,G+5);wash.addColorStop(0,'#1c292100');wash.addColorStop(1,'#24392c70');rect(0,G-75,W,80,wash);
+ if(!D)for(let i=0;i<22;i++){
+  const drift=(i*173+time*(7+i%5)*2.1-cam*.20);
+  const x=((drift%(W+80))+(W+80))%(W+80)-40,y=220+((i*97+time*(6+i%3)*1.3)%350);
+  rect(x,y,i%6===0?3:2,i%5===0?2:1,i%3?'#ffe9a279':'#f9d6a64c');
+ }
+ ctx.restore();return true;
+}
 function ground(cam){
  const g=ctx.createLinearGradient(0,G-4,0,H+32),first=s.level===0;
  const bottom=first?H+32:H;
@@ -299,6 +327,18 @@ function ground(cam){
   }
   const shade=ctx.createLinearGradient(0,G+5,0,H);
   shade.addColorStop(0,'#1b243000');shade.addColorStop(1,'#141a2cb0');rect(0,G+5,W,H-G,shade);
+ }else if(s.level===3){
+  rect(0,G-3,W,4,'#b4ab77');rect(0,G+1,W,2,'#303a28');
+  for(let row=0;row<3;row++){
+    const step=98+row*23,shift=row%2*step*.5,y=G+4+row*32;
+    for(let n=Math.floor((cam-shift)/step);n*step+shift-cam<W;n++){
+      const x=n*step+shift-cam,tone=((n+row*3)%4+4)%4;
+      rect(x,y,step-2,30,['#635d45','#6f654b','#595846','#696453'][tone]);
+      rect(x+2,y,step-7,1,'#c4b0858f');rect(x+4,y+29,step-9,1,'#302f2b9c');
+    }
+  }
+  const shade=ctx.createLinearGradient(0,G+10,0,H);
+  shade.addColorStop(0,'#16231400');shade.addColorStop(1,'#152015b0');rect(0,G+10,W,H-G,shade);
  }else if(first&&ready(frames['street-stone'])){
   const grain=frames['street-stone'],period=grain.naturalWidth;
   ctx.imageSmoothingEnabled=false;
@@ -422,6 +462,14 @@ function actor(a,kind,time){
   const candidate='brother-registered-'+pose;
   if(ready(frames[candidate]))f=candidate;
  }
+ if(enemyBoss&&bossId==='mum'&&s.level===3&&!a.surrendered){
+   const attack=a.pattern==='garden-steam'?'steam':'sweep';
+   const t=1-a.timer/(a.attackDuration||1);
+   const pose=a.mode==='windup'?'wind':a.mode==='attack'?(t<(attack==='steam'?.20:.16)?'wind':attack==='sweep'&&t>.81?'recover':'hit'):
+      ['recover','stagger'].includes(a.mode)?'recover':'';
+   const candidate=pose?'mum-'+attack+'-'+pose:'mum-garden-idle';
+   if(ready(frames[candidate]))f=candidate;
+ }
  if(enemyBoss&&bossId==='son'){
   if(s.level===0&&!bossRobes())f='son-train-idle';
   const activeOutfit=bossRobes();
@@ -453,7 +501,7 @@ function actor(a,kind,time){
  }
  if(s.level===0&&kind==='dad'&&atk==='hurt'&&ready(frames['dad-low-return']))f=boosted?'power-low-return':'dad-low-return';
  const step=run?Math.sin(time*28):0;
- if(kind==='dad'||enemyBoss)oval(x,flip?G+3:y+3,flip?(h*.24-(G-y)*.122):h*.24,h*.055,flip&&y<G-5?'#12171f63':'#12171f85');
+ if(kind==='dad'||enemyBoss)oval(x,flip||s.level===3&&kind==='dad'&&inAir?G+3:y+3,flip?(h*.24-(G-y)*.122):h*.24,h*.055,flip&&y<G-5?'#12171f63':s.level===3&&kind==='dad'&&inAir?'#12171f59':'#12171f85');
  if(flip&&a.mode==='attack'){
    const lx=a.laneEnd,k=clamp((flipT-.83)/.18,0,1);
    oval(lx,G+2,56+15*k,7+2*k,flipT<.83?'#ffc66468':'#ffe3abaf');
@@ -483,7 +531,7 @@ function actor(a,kind,time){
   oval(x,y-55,55+r,81+r,'#f8ba4d30');oval(x,y+1,60,8,'#ffb84e90');
   if(!D)for(let k=0;k<4;k++){const kT=(time*1.35+k*.24)%1;const sx=x+(k-1.5)*15+Math.sin(kT*Math.PI*2+k)*6,sy=y-90-kT*73;rect(sx,sy,2,7,'rgba(255,221,150,'+(.34*(1-kT))+')');}
  }
- if((a.kind==='kettle'||a.kind==='sparrer')&&a.mode==='charge'){
+ if((a.kind==='kettle'||a.kind==='sparrer'||a.kind==='teapot')&&a.mode==='charge'){
    oval(x,y+3,h*.52,h*.08,'#f8ad49a0');
    ctx.font='bold 33px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff0ad';ctx.fillText('!',x,y-h-12);
  }
@@ -496,7 +544,7 @@ function actor(a,kind,time){
  const variant=f.startsWith('sparrer-')&&a.variant&&a.variant!=='a'?f.replace('sparrer-','sparrer-'+a.variant+'-'):null;
  if(variant&&ready(frames[variant]))f=variant;
  const npcAnchor={'sister-c2-dash-wind':.53,'sister-c2-dash':.57,'sister-c2-vault':.52,'sister-c2-recover':.52,'son-stage-idle':.45,'son-stage-guard':.51,'son-stage-leap':.53,'son-stage-kick':.67,'son-stage-recover':.55,'son-stage-surrender':.51,'son-stage-sweep':.69, 'sparrer-idle':.49,'sparrer-guard':.60,'sparrer-strike':.53,'sparrer-recover':.52,'sparrer-reel':.61, 'sparrer-b-idle':.51,'sparrer-b-guard':.54,'sparrer-b-strike':.47,'sparrer-b-recover':.48,'sparrer-b-reel':.48, 'sparrer-c-idle':.54,'sparrer-c-guard':.53,'sparrer-c-strike':.55,'sparrer-c-recover':.47,'sparrer-c-reel':.50 };
- const poseShift=enemyBoss&&(a.mode==='attack'||a.mode==='stagger')?(a.mode==='attack'?dir*.05:-dir*.088):0;
+ const poseShift=enemyBoss&&bossId!=='mum'&&(a.mode==='attack'||a.mode==='stagger')?(a.mode==='attack'?dir*.05:-dir*.088):0;
  const recoil=kind==='dad'&&a.attack?.phase==='recovery'?-.030*dir:0;
  const fixedActor=s.level===0&&a.attack?.tip&&a.attack?.phase==='strike';
  if(!fixedActor||!strikePose(f,x,y,h,dir,a.attack.tip))
@@ -527,6 +575,25 @@ function drawDockThreat(){
    for(let x=x0+13;x<x1-13;x+=33)line([[x-8*b.facing,G-15],[x+7*b.facing,G-9],[x-8*b.facing,G-4]],'#fff0ba',2);
  }
 }
+function drawGardenThreat(){
+ const b=s.boss;if(!b?.active||!['windup','attack'].includes(b.mode))return;
+ const steam=b.pattern==='garden-steam';
+ const l=Math.min(b.laneStart,b.laneEnd),r=Math.max(b.laneStart,b.laneEnd);
+ if(!Number.isFinite(l+r))return;
+ if(steam){
+   const y=G-GARDEN_STEAM.bottom,top=y-GARDEN_STEAM.height;
+   if(b.mode==='windup'){
+     const grd=ctx.createLinearGradient(0,top,0,y);grd.addColorStop(0,'#d7e7d019');grd.addColorStop(1,'#8bd6c55a');
+     rect(l,top,r-l,y-top,grd);
+     ctx.save();ctx.setLineDash([9,7]);line([[l,y],[r,y]],'#d9f5da',3);ctx.restore();
+     for(let x=l+21;x<r-10;x+=41)line([[x-8*b.facing,y-21],[x,y-14],[x-8*b.facing,y-7]],'#d9f5da',3);
+   }
+ }else{
+   const grd=ctx.createLinearGradient(0,G-23,0,G+4);grd.addColorStop(0,'#e7953e16');grd.addColorStop(1,b.mode==='windup'?'#d18d46b8':'#e9b64cb8');
+   rect(l,G-24,r-l,28,grd);line([[l,G-4],[r,G-4]],'#ffe0a2',3);
+   for(let x=l+16;x<r-8;x+=28)line([[x-7,G-8],[x,G-16],[x+7,G-8]],'#ffe7a4',2);
+ }
+}
 function render(time){
  ctx.setTransform(1,0,0,1,0,0);if(!arcade.ready)return;if(!active){
   drawPanels(0,time);
@@ -541,8 +608,9 @@ function render(time){
  ctx.save();ctx.translate(-cam,0);
  for(const p of s.platforms??[])platform(p);
  if(s.level===2)drawDockThreat();
+ if(s.level===3)drawGardenThreat();
  const clockLanding=s.level===1&&s.boss?.pattern==='vault'&&s.boss?.mode==='attack';
- if(s.level!==2&&((bossWarning&&s.stage==='boss'&&bossWarning.end>=now&&s.boss?.mode==='windup')||(bossWarning&&clockLanding))){
+ if(s.level<2&&((bossWarning&&s.stage==='boss'&&bossWarning.end>=now&&s.boss?.mode==='windup')||(bossWarning&&clockLanding))){
    const isFlip=bossWarning.pattern==='aerial-flip',isSweep=bossWarning.pattern==='low-sweep'||s.level===1&&bossWarning.pattern==='dash',isVault=s.level===1&&bossWarning.pattern==='vault';
    const landing=s.boss.laneEnd;
    const x0=isFlip||isVault?landing-56:bossWarning.left-(s.level===1?47:0),x1=isFlip||isVault?landing+56:bossWarning.right+(s.level===1?47:0), k=clamp((bossWarning.end-now)*1.5,0,1);
@@ -614,13 +682,22 @@ function render(time){
   }else if(s.level===2){
     const y0=y-124;rect(x-13,y0,26,54,'#192e3d');rect(x-11,y0+10,22,44,'#517b85');rect(x-8,y0+12,4,36,'#9bced1');
     rect(x-12,y0+2,24,12,'#b3cbd3');rect(x-12,y0+8,24,3,'#628190');rect(x-9,y0+36,18,8,'#ddb070');
+  }else if(s.level===3){
+    // Use the physical samovar table artwork; leave the pattern and cups unobscured.
+    if(!D&&!s.finished)for(let i=0;i<3;i++){const drift=Math.sin(time*1.6+i);line([[x+i*4-12,y-163],[x+i*4-9+drift*4,y-178-i*5]],'#fbe5be8a',2);}
   }else sprite(ready(frames['train-glass-icon'])?'train-glass-icon':'mug',x,y-75,53);
-  if(s.level!==2)for(let i=0;i<3;i++){const v=Math.sin(time*2+i);line([[x+i*6,y-100],[x+2+i*6+v*5,y-120-i*8]],'#ffecca8a',2);}
+  if(s.level<2)for(let i=0;i<3;i++){const v=Math.sin(time*2+i);line([[x+i*6,y-100],[x+2+i*6+v*5,y-120-i*8]],'#ffecca8a',2);}
  }
  
  for(const a of s.hazards??[]){
   if(a.kind==='shockwave'){poly([[a.x-a.w/2,a.y],[a.x-a.w*.27,a.y-a.h*.72],[a.x,a.y-a.h],[a.x+a.w*.35,a.y-a.h*.55],[a.x+a.w/2,a.y]],'#85e1f3a5');line([[a.x-a.w*.46,a.y-4],[a.x,a.y-a.h*.65],[a.x+a.w*.46,a.y-5]],'#dceff5',2);}
-  else{oval(a.x,a.y-a.h*.5,a.w*.49,a.h*.53,'#e3e7d48e');oval(a.x-9,a.y-a.h*.82,a.w*.27,a.h*.35,'#f8f2d896');}
+  else{
+   const t=clamp(a.ttl/GARDEN_STEAM.life,0,1),y=a.y-a.h*.52;
+   oval(a.x,y,a.w*.48,a.h*.47,'#d0ecdb9a');
+   oval(a.x+a.facing*6,y-5,a.w*.32,a.h*.32,'#f4f3d9bb');
+   oval(a.x-a.facing*17,y+5,a.w*.29,a.h*.29,'#c7e9d682');
+   for(let i=0;i<4;i++){const x=a.x-a.facing*(12+i*7),dy=(i%2?-1:1)*(13+i*3);rect(x,y+dy,4,3,t>.35?'#f4f4cfb0':'#e3eee466');}
+  }
  }
  const boss=s.boss;if(boss&&(!boss.hidden)){actor(boss,'son',time);if((boss.active||boss.engaged)&&boss.hp>0){rect(boss.x-43,boss.y-boss.h-21,86,8,'#151a22');rect(boss.x-41,boss.y-boss.h-19,82*clamp(boss.hp/(boss.maxHp||6),0,1),4,'#ee9664');}}
  actor(s.player,'dad',time);
@@ -649,11 +726,12 @@ function statePhase(){return s.stage??s.mode??s.status??'playing';}
 function setModal(phase){
  const modal=get('modal');const next=phase==='intermission';const done=['complete','finished','victory','won','win'].includes(phase),down=['dead','lost','gameover','defeat','retry'].includes(phase),paused=['pause','paused'].includes(phase)||s.paused===true;
  if(s.level===0&&(next||done)&&(teaFlow.playing||teaFlow.start()))return;
+ modal.dataset.familyTea=String(done&&s.level===3);
  modal.hidden=!(next||done||down||paused);
  if(modal.hidden)return;
- get('modal-tag').textContent=next?'УРОВЕНЬ '+String(s.level+1).padStart(2,'0')+' ПРОЙДЕН':done?(s.level===2?'ЗИМНЯЯ ПРИСТАНЬ ПРОЙДЕНА':levelNames[s.level]+' ПРОЙДЕН'):down?'НЕ БЕДА':'ПЕРЕРЫВ';
- get('modal-title').textContent=next?(s.level===0?'Кружка на месте.':'Чай возвращён.'):done?(s.level===2?'Термос возвращён.':s.level===1?'Чай возвращён.':'Стакан вернулся.'):down?'Ещё раз?':'Пауза';
- get('modal-copy').textContent=next?'Дальше: '+levelNames[s.level+1].toLowerCase()+'.':done?(s.level===2?'Согреемся? Папа собрал всё для чая.':s.level===1?'Теперь можно заварить чай. Дальше — продолжение.':'Дома ждёт новое дело: сестра забрала чай. Продолжение следует.'):down?'Нажми Start, чтобы повторить.':'На столе ещё тёплый чай.';
+ get('modal-tag').textContent=next?'УРОВЕНЬ '+String(s.level+1).padStart(2,'0')+' ПРОЙДЕН':done?(s.level===3?'ИСПЫТАНИЕ ЧАЕМ ПРОЙДЕНО':levelNames[s.level]+' ПРОЙДЕН'):down?'НЕ БЕДА':'ПЕРЕРЫВ';
+ get('modal-title').textContent=next?(s.level===0?'Кружка на месте.':s.level===2?'Термос возвращён.':'Чай возвращён.'):done?'Чай на всех.':down?'Ещё раз?':'Пауза';
+ get('modal-copy').textContent=next?'Дальше: '+levelNames[s.level+1].toLowerCase()+'.':done?'Кружка, заварка и термос снова на месте. Вся семья за одним столом.':down?'Нажми Start, чтобы повторить.':'На столе ещё тёплый чай.';
  get('resume').textContent=next?'СЛЕДУЮЩИЙ УРОВЕНЬ':done?'СЫГРАТЬ ЕЩЁ':down?'ПОВТОРИТЬ':'ПРОДОЛЖИТЬ';get('restart').hidden=!paused;
 }
 function updateHUD(q){
@@ -676,6 +754,13 @@ function updateHUD(q){
     (['recover','stagger'].includes(b.mode)?'СЕЙЧАС: УДАР J / ЛКМ':b.mode==='windup'||b.mode==='attack'?
     (b.pattern==='dock-rush'?'ПЕРЕПРЫГНИ РЫВОК':'ПРЫЖОК ПРИ УДАРЕ О ЗЕМЛЮ'):'СЛЕДИ ЗА БРАТОМ'):
     ((pp.x||0)>2600?'БРАТ У ФОНАРЕЙ →':'НАЙДИ ТЕРМОС →');
+ }
+ if(s.level===3){
+  const b=s.boss;
+  objective.textContent=done?'ЧАЙ ДЛЯ ВСЕХ НА СТОЛЕ →':s.stage==='boss'?
+    (['recover','stagger'].includes(b.mode)?'СЕЙЧАС: УДАР J / ЛКМ':b.mode==='windup'||b.mode==='attack'?
+    (b.pattern==='garden-sweep'?'ПЕРЕПРЫГНИ ПОДСЕЧКУ':'УЙДИ С ЛИНИИ ПАРА'):'СЛЕДИ ЗА МАМОЙ'):
+    ((pp.x||0)>2350?'МАМА НА ВЕРАНДЕ →':'К ЧАЙНОЙ ВЕРАНДЕ →');
  }
  if(s.level===0&&s.chapter<4){
   const w=s.streetWaves;
