@@ -1,13 +1,13 @@
-import {createGame} from './gameplay.js?v=acting-pass';
-import {createInput} from './input.js?v=acting-pass';
-import {createCutscene} from './cutscene.js?v=acting-pass';
+import {createGame} from './gameplay.js?v=chinatown-01';
+import {createInput} from './input.js?v=chinatown-01';
+import {createCutscene} from './cutscene.js?v=chinatown-01';
 const get=id=>document.getElementById(id);
 const c=get('screen'),ctx=c.getContext('2d',{alpha:false}),W=1280,H=720,G=625;
 const intro=createCutscene({entryWalk:true,onCue:cutsceneSound});
 const D=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
-const image=(f)=>{const a=new Image();a.src='assets/'+f+'?v=acting-pass';return a;};
-const frames=Object.fromEntries(['street-home','street-clock','street-port','street-tea','street-stone','porch-v3','bench-v3','bridge-v3','terrace-v3','workshop','clocks','garden','dock','dad-idle','dad-run','dad-jump','dad-punch','dad-power','dad-wave','dad-run0','dad-run1','dad-run2','dad-run3','dad-wind','dad-drink','dad-low-wind','dad-low-hit','dad-low-return','power-low-wind','power-low-hit','power-low-return','dad-high-wind','dad-high-hit','dad-high-return','power-high-wind','power-high-hit','power-high-return','son-idle','son-guard','son-win','son-idle-v4','son-guard-v4','son-win-v4','son-dash','son-vault','son-reel','sister-idle','sister-win','brother-idle','brother-win','mum-idle','mum-win','robot','flyer','toolbox','teapot','table','mug'].map(n=>[n,image(n+'.webp')]));
+const image=(f)=>{const a=new Image();a.src='assets/'+f+'?v=chinatown-01';return a;};
+const frames=Object.fromEntries(['chinatown-panorama','street-home','street-clock','street-port','street-tea','street-stone','porch-v3','bench-v3','bridge-v3','terrace-v3','workshop','clocks','garden','dock','dad-idle','dad-run','dad-jump','dad-punch','dad-power','dad-wave','dad-run0','dad-run1','dad-run2','dad-run3','dad-wind','dad-drink','dad-low-wind','dad-low-hit','dad-low-return','power-low-wind','power-low-hit','power-low-return','dad-high-wind','dad-high-hit','dad-high-return','power-high-wind','power-high-hit','power-high-return','son-idle','son-guard','son-win','son-idle-v4','son-guard-v4','son-win-v4','son-dash','son-vault','son-reel','son-idle-v5','son-guard-v5','son-win-v5','son-dash-v5','son-vault-v5','son-reel-v5','sister-idle','sister-win','brother-idle','brother-win','mum-idle','mum-win','robot','flyer','toolbox','teapot','table','mug'].map(n=>[n,image(n+'.webp')]));
 function ready(im){return im?.complete&&im.naturalWidth;}
 function rect(x,y,w,h,fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h);}
 function poly(a,fill){ctx.beginPath();ctx.moveTo(a[0][0],a[0][1]);for(const pt of a.slice(1))ctx.lineTo(...pt);ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
@@ -18,14 +18,14 @@ const touchKeys = new Set();
 const raw = createInput(window);
 const objective=get('objective'),region=get('region'),pad=get('pad'),hearts=get('hearts');
 const familyLabels={son:'СЫН',sister:'СЕСТРА',brother:'БРАТ',mum:'МАМА'};
-const eventIntro={son:'Пап, главное — не пролей чай!',sister:'Догони меня, если сможешь!',brother:'Посмотрим, кто устоит на льду.',mum:'Хорошо. Покажи, что умеет твоя кружка.'};
-const eventWin={son:'Ладно, твоя взяла. Чаю?',sister:'Ладно, ты быстрый. Чаю?',brother:'Всё, я за какао.',mum:'А фонарик-то и правда работает!'};
-const levelNames=['МАСТЕРСКАЯ','ЧАСОВОЙ КОРИДОР','ЗИМНЯЯ ПРИСТАНЬ','ВЕРАНДА'];
+const eventIntro={son:'Пап, кружка за воротами. Я её сторожил!',sister:'Догони меня, если сможешь!',brother:'Посмотрим, кто устоит на льду.',mum:'Хорошо. Покажи, что умеет твоя кружка.'};
+const eventWin={son:'Забирай, пап. Я уже заварил чай.',sister:'Ладно, ты быстрый. Чаю?',brother:'Всё, я за какао.',mum:'А фонарик-то и правда работает!'};
+const levelNames=['ЧАЙНАТАУН','ЧАСОВОЙ КОРИДОР','ЗИМНЯЯ ПРИСТАНЬ','ВЕРАНДА'];
 const txt={
  jump:'',punch:'',hit:'',hurt:'',pickup:'',powerCharge:'ЧАСЫ ✓    ФОНАРИК ✓    ЧАЙ…',powerStart:'РЕЖИМ «ВСЁ ВКЛЮЧЕНО»',powerEnd:'',
  bossIntro:'СЫН: «ПАП, ГЛАВНОЕ — НЕ ПРОЛЕЙ ЧАЙ»',bossWarn:'',bossDefeat:'СЫН: «ЛАДНО, ТВОЯ ВЗЯЛА. ЧАЮ?»',finish:'',reset:'',pause:''
 };
-function toast(v){if(!v)return;get('toast').textContent=v;get('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>get('toast').classList.remove('show'),2100);}
+function toast(v,duration=2100){if(!v)return;get('toast').textContent=v;get('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>get('toast').classList.remove('show'),duration);}
 const sounds={jump:[150,420,.15,'triangle'],punch:[190,52,.09,'triangle'],hit:[110,35,.12,'square'],hurt:[140,45,.21,'triangle'],pickup:[620,910,.16,'sine'],powerCharge:[190,640,.46,'sine'],powerStart:[380,880,.42,'triangle'],powerEnd:[460,125,.36,'sine'],bossWarn:[300,185,.18,'triangle'],bossDefeat:[500,850,.55,'triangle'],finish:[540,1000,.45,'sine']};
 function beep(type){if(!ac||muted||!sounds[type])return;const [a,b,d,f]=sounds[type],t=ac.currentTime,s=ac.createOscillator(),v=ac.createGain();s.type=f;s.frequency.setValueAtTime(a,t);s.frequency.exponentialRampToValueAtTime(b,t+d);v.gain.setValueAtTime(.034,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(v).connect(ac.destination);s.start(t);s.stop(t+d+.02);}
 function cutsceneSound(key){
@@ -58,7 +58,9 @@ function drawPanels(cam,time){
  const special=!active||s.level===0;
  const theme=allThemes[active?s.level||0:0];
  const sections=special?[['street-home',0,1010],['street-clock',1010,2020],['street-port',2020,2980],['street-tea',2980,4235]]:[[theme[0],0,1450],[theme[1],1450,2600],[theme[2],2600,4200]];
- for(const [name,l,r] of sections){const x=l-cam;if(r-cam< -40||x>W+40)continue;
+ const panorama=special&&frames['chinatown-panorama'];
+ if(ready(panorama)){ctx.imageSmoothingEnabled=false;ctx.drawImage(panorama,-cam,3,4100,622);}
+ else for(const [name,l,r] of sections){const x=l-cam;if(r-cam< -40||x>W+40)continue;
   const im=frames[name];ctx.save();ctx.beginPath();ctx.rect(x-1,0,r-l+2,G+3);ctx.clip();
   if(ready(im)){
    // Thick overlapping art extends across the boundaries; room props travel at world speed.
@@ -90,7 +92,17 @@ function ground(cam){
  for(const p of s.platforms.filter(a=>a.skin==='floor'))ctx.rect(p.x-cam,G-6,p.w,bottom-G+8);
  ctx.clip();
  rect(0,G,W,bottom-G,g);
- if(first&&ready(frames['street-stone'])){
+ if(first&&ready(frames['chinatown-panorama'])){
+  rect(0,G-4,W,4,'#76808a');rect(0,G,W,2,'#303749');
+  for(let row=0;row<5;row++){const y=G+3+row*24,w=104+row*22,shift=(row%2)*w*.5;
+    for(let i=Math.floor((cam-shift)/w)-1; i*w+shift-cam<W;i++){const world=i*w+shift,x=world-cam;
+      const tint=((i*43+row*29)%17+17)%17, warm=Math.max(0,1-Math.abs(((world%530+530)%530)-230)/120);
+      rect(x,y,w-2,21,`rgb(${52+tint+warm*20},${61+tint+warm*8},${76+tint-warm*3})`);
+      rect(x+1,y+1,w-5,1,'#a5a9ae36');rect(x+14+tint,y+9,13+tint,1,'#acb8bb22');
+    }
+  }
+  const shade=ctx.createLinearGradient(0,G,0,H+47);shade.addColorStop(0,'#1b243000');shade.addColorStop(1,'#111a2bc2');rect(0,G,W,H+47-G,shade);
+ }else if(first&&ready(frames['street-stone'])){
   const grain=frames['street-stone'],period=grain.naturalWidth;
   ctx.imageSmoothingEnabled=false;
   for(let i=-(cam%period)-period;i<W;i+=period)ctx.drawImage(grain,i,G,period,bottom-G);
@@ -110,6 +122,11 @@ function ground(cam){
  }
 }
 function quay(cam,time){
+ if(ready(frames['chinatown-panorama'])){
+   const curb=G+102;rect(0,curb,W,7,'#6d7989');rect(0,curb+6,W,16,'#292d3c');
+   for(let x=-(cam%151);x<W;x+=151){rect(x,curb,2,7,'#45495c');rect(x+2,curb+1,36,1,'#a9a8b451');}
+   rect(0,curb+20,W,H+47-(curb+20),'#1c2433');return;
+ }
  const base=G+64;
  // One visual foreground plane; it never changes the street's floor or collision.
  rect(0,base,W,18,'#8e8d70');
@@ -187,9 +204,11 @@ function actor(a,kind,time){
  if(kind==='dad')f=boosted?'dad-power':atk==='drink'&&ready(frames['dad-drink'])?'dad-drink':atk==='windup'&&ready(frames['dad-wind'])?'dad-wind':attacking&&!['windup','recovery'].includes(atk)?'dad-punch':inAir?'dad-jump':run?(ready(frames['dad-run0'])?'dad-run'+(a.walkPhase||0):'dad-run'):'dad-idle';
  if(enemyBoss)f=a.defeated||a.surrendered||a.mode==='surrender'?bossId+'-win':bossId==='son'&&(a.mode==='windup'||atk==='recover'||attacking)?'son-guard':bossId+'-idle';
  if(enemyBoss&&bossId==='son'){
-  if(ready(frames[f+'-v4']))f+='-v4';
+  if(ready(frames[f+'-v5']))f+='-v5';
+  else if(ready(frames[f+'-v4']))f+='-v4';
   const alt=a.mode==='stagger'?'son-reel':a.mode==='attack'&&(a.pattern==='hop'||a.pose==='jump')?'son-vault':a.mode==='attack'||a.pose==='run'?'son-dash':null;
-  if(alt&&ready(frames[alt]))f=alt;
+  if(alt&&ready(frames[alt+'-v5']))f=alt+'-v5';
+  else if(alt&&ready(frames[alt]))f=alt;
  }
  let poseAnchor=null;
  if(s.level===0&&kind==='dad'&&a.attack&&a.attack.tip){
@@ -259,7 +278,11 @@ function render(time){
  }
 
  for(const p of s.pickups??[])if(!p.collected&&!p.taken&&p.active!==false){const y=p.y+Math.sin(time*4+p.x/90)*5;oval(p.x,y,10,10,'#ffc47120');poly([[p.x,y-9],[p.x+5,y],[p.x,y+9],[p.x-5,y]],'#ffd078');line([[p.x,y-6],[p.x+2,y],[p.x,y+5]],'#fff4be')}
- const m=s.mug;if(m&&!m.taken&&!m.collected&&m.active!==false){const y=m.y+Math.sin(time*4)*6;const a=ctx.createRadialGradient(m.x,y-20,2,m.x,y-20,57);a.addColorStop(0,'#ffde81a0');a.addColorStop(1,'#ffcb5400');oval(m.x,y-20,57,57,a);sprite('mug',m.x,y,62);
+ const m=s.mug;if(m&&!m.taken&&!m.collected&&m.active!==false){const y=m.y+Math.sin(time*4)*6;const a=ctx.createRadialGradient(m.x,y-20,2,m.x,y-20,57);a.addColorStop(0,'#ffde81a0');a.addColorStop(1,'#ffcb5400');oval(m.x,y-20,57,57,a);
+ if(s.level===0){const x=m.x,q=y-41;
+  poly([[x-18,q],[x+18,q],[x+13,y],[x-13,y]],'#d5c6a9');poly([[x-17,q+9],[x+17,q+9],[x+15,q+28],[x-15,q+28]],'#8d3331');
+  rect(x-20,q-5,40,7,'#253241');rect(x-17,q-9,34,4,'#52656b');rect(x-5,q+15,10,7,'#e4be7e');
+ }else sprite('mug',m.x,y,62);
  if(m.ready){ctx.font='900 22px ui-monospace,monospace';ctx.textAlign='center';rect(m.x-68,y-108,136,36,'#173846f2');rect(m.x-68,y-108,136,2,'#fcc267');ctx.fillStyle='#ffebb9';ctx.fillText('J  ВЫПИТЬ',m.x,y-83);}
  }
  for(const a of s.foes??[]){
@@ -282,6 +305,7 @@ function render(time){
   if(ready(frames.table))sprite('table',x,y+1,158);else{
   oval(x,y+3,70,10,'#161c1fa0');rect(x-43,y-61,7,60,'#583b33');rect(x+36,y-61,7,60,'#583b33');rect(x-57,y-69,114,11,'#cc9869');
   rect(x-49,y-61,98,12,'#713e36');rect(x-13,y-65,26,17,'#e1bd8d');sprite('mug',x,y-69,48);}
+  sprite('mug',x,y-75,44);
   for(let i=0;i<3;i++){const v=Math.sin(time*2+i);line([[x+i*6,y-100],[x+2+i*6+v*5,y-120-i*8]],'#ffecca8a',2);}
  }
  if(s.gate?.active){const x=s.gate.x;rect(x-8,292,16,G-292,'#41474c');for(let y=304;y<G;y+=11)rect(x-7,y,14,4,'#735849');}
@@ -302,16 +326,16 @@ function start(){
  starting=true;unlock();raw.clear?.();get('front').hidden=true;
  intro.play({onDone:info=>{starting=false;active=true;entrance=info?.skipped?0:.24;
  if(!info?.skipped&&info?.direction==='left'){s.player.face=-1;s.player.facing=-1;}
- raw.clearActionEdges?.();get('hud').hidden=false;c.focus({preventScroll:true});toast('НАЙДИ КРУЖКУ →');}});
+ raw.clearActionEdges?.();get('hud').hidden=false;c.focus({preventScroll:true});toast('ЗАПИСКА: «Пап, кружка у меня. Чайная в Чайна-тауне. — Сын»',5200);}});
 }
 function statePhase(){return s.stage??s.mode??s.status??'playing';}
 function setModal(phase){
  const modal=get('modal');const next=phase==='intermission';const done=['complete','finished','victory','won','win'].includes(phase),down=['dead','lost','gameover','defeat','retry'].includes(phase),paused=['pause','paused'].includes(phase)||s.paused===true;
  modal.hidden=!(next||done||down||paused);
  if(modal.hidden)return;
- get('modal-tag').textContent=next?'УРОВЕНЬ '+String(s.level+1).padStart(2,'0')+' ПРОЙДЕН':done?'ВСЕ ЧЕТЫРЕ УРОВНЯ ПРОЙДЕНЫ':down?'НЕ БЕДА':'ПЕРЕРЫВ';
- get('modal-title').textContent=next?(s.level===0?'Кружка на месте.':'Чай подождёт.'):done?'Время пить чай.':down?'Ещё раз?':'Пауза';
- get('modal-copy').textContent=next?'Дальше: '+levelNames[s.level+1].toLowerCase()+'.':done?'Вся семья в сборе. Фонарик всё ещё включён.':down?'Нажми Start, чтобы повторить.':'На столе ещё тёплый чай.';
+ get('modal-tag').textContent=next?'УРОВЕНЬ '+String(s.level+1).padStart(2,'0')+' ПРОЙДЕН':done?'ЧАЙНАТАУН ПРОЙДЕН':down?'НЕ БЕДА':'ПЕРЕРЫВ';
+ get('modal-title').textContent=next?(s.level===0?'Кружка на месте.':'Чай подождёт.'):done?'Кружка нашлась.':down?'Ещё раз?':'Пауза';
+ get('modal-copy').textContent=next?'Дальше: '+levelNames[s.level+1].toLowerCase()+'.':done?'За воротами папу ждал сын. Он сторожил кружку и уже заварил чай.':down?'Нажми Start, чтобы повторить.':'На столе ещё тёплый чай.';
  get('resume').textContent=next?'СЛЕДУЮЩИЙ УРОВЕНЬ':done?'СЫГРАТЬ ЕЩЁ':down?'ПОВТОРИТЬ':'ПРОДОЛЖИТЬ';get('restart').hidden=!paused;
 }
 function updateHUD(q){
@@ -320,10 +344,10 @@ function updateHUD(q){
  const pp=s.player||{},m=s.mug,done=s.boss?.defeated||s.boss?.surrendered;
  region.textContent=String((s.level||0)+1).padStart(2,'0')+' / '+levelNames[s.level||0];
  const pwr=pp.power||pp.powerTime||s.powerTime||0;
- objective.textContent=done?'Иди к столу →':(pp.x||0)>2780?'Выжди замах, затем ударь J':pwr||m?.collected||m?.taken?'Дойди до встречи →':'Найди кружку →';
+ objective.textContent=done?'Сын оставил кружку за воротами →':(pp.x||0)>2780?'Выжди замах, затем ударь J':pwr||m?.collected||m?.taken?'Дойди до встречи →':'Найди кружку →';
  if(s.level===0&&s.chapter<4){
   const w=s.streetWaves;
-  if(m?.ready)objective.textContent='J: выпить из кружки';
+  if(m?.ready)objective.textContent='J: выпить чай';
   else if(w?.mode==='combat')objective.textContent='ЧАЙНИКИ '+(w.index+1)+'/'+w.total+'  ·  ОСТАЛОСЬ '+w.remaining;
   else if(w?.mode==='done')objective.textContent='СЫН ЖДЁТ ВПЕРЕДИ →';
   else objective.textContent=(pp.x||0)<400?'← → ДВИЖЕНИЕ  ·  J УДАР':'ДАЛЬШЕ →';

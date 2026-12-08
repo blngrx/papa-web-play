@@ -6,10 +6,10 @@ const lerp = (a,b,t) => a+(b-a)*t;
 const sign = (x, fallback=1) => Math.sign(x)||fallback;
 const P = (x,y,w,h,oneWay = false,skin='deck') => ({x,y,w,h,oneWay,skin});
 const LEVELS = [
-  { id:'workshop', boss:'son', enemy:'kettle', title:'The Workshop', hp:6, pace:1,
+  { id:'workshop', boss:'son', enemy:'kettle', title:'Chinatown', hp:6, pace:1,
     pits:[], ledges:[], enemies:[704,1495,1732,2495,2690],
     waves:[{start:422,gate:1080},{start:1210,gate:1940},{start:2220,gate:2910}],
-    mug:[2055,572], speed:56, text:'“Show me what that mug can do, Dad.”', safe:[],
+    mug:[2055,572], speed:56, text:'“I was keeping your mug safe, Dad.”', safe:[],
     markers:[{x:395,y:480,key:'punch'},{x:2055,y:478,key:'mug'},{x:2962,y:486,key:'boss'}] },
   { id:'clocks', boss:'sister', enemy:'clock', title:'The Clock Corridor', hp:5, pace:1.04,
     pits:[[925,1115],[2145,2340]], enemies:[485,798,1305,1700,2510,2720],
@@ -24,6 +24,8 @@ const LEVELS = [
     ledges:[[345,524,219],[650,450,239],[979,521,155],[1220,475,241],[1545,421,232],[1920,484,232],[2214,524,162],[2435,466,237]],
     mug:[2515,423], speed:108, text:'“Cups down. Mitts up.”', safe:[1190,2437] },
 ];
+// Keep future routes in source; only Chinatown is available in this build.
+const PLAYABLE_LEVEL_COUNT=1;
 const battle = {
  son:     {pattern:['dash','hop'],       wind:[.70,.69], attack:[.43,.63], run:[581,290], lift:[0,566], recover:[1.26,1.31]},
  sister:  {pattern:['dash','vault'],     wind:[.54,.72], attack:[.34,.73], run:[680,333], lift:[0,650], recover:[1.22,1.30]},
@@ -62,7 +64,7 @@ export function createGame({ onEvent = () => {} }={}) {
   const s = {
     player: null, platforms: [], foes: [], pickups: [], mug: null, boss: null, particles: [],
     viewport: {w: VIEW_W, h: VIEW_H}, levelWidth: LEVEL_W, floorY: FLOOR, cameraX: 0,
-    stage: stageNames[0], objective: routeHints[0], chapter:0, level:0, levelCount:LEVELS.length, levelId:LEVELS[0].id, levelTitle:LEVELS[0].title, routeMarkers:[], streetWaves:null, beat:'', hazards:[], campaignElapsed:0,
+    stage: stageNames[0], objective: routeHints[0], chapter:0, level:0, levelCount:PLAYABLE_LEVEL_COUNT, levelId:LEVELS[0].id, levelTitle:LEVELS[0].title, routeMarkers:[], streetWaves:null, beat:'', hazards:[], campaignElapsed:0,
     elapsed: 0, realTime: 0, started: false, paused: false, finished: false,
     hitstop:0, shake:0, pulse:0, impact:null, feedback: null, batteries:0, checkpoints: [],
     tea: {x: 3890, y:FLOOR, visible:false}, gate: {x:2880, active:false},
@@ -103,7 +105,7 @@ export function createGame({ onEvent = () => {} }={}) {
     s.mug={x:l.mug[0],y:l.mug[1],w:58,h:58,taken:false,kind:'mug',manual:index===0,ready:false};
     s.boss=freshBoss();s.particles=[];s.hazards=[];s.cameraX=0;s.elapsed=0;s.realTime=0;
     s.started=keepStarted;s.paused=false;s.finished=false;s.hitstop=0;s.shake=0;s.pulse=0;s.impact=null;s.feedback=null;s.batteries=0;
-    s.checkpoints=[];s.tea.visible=false;s.exit.active=true;s.gate.active=false;s.deaths=0;
+    s.checkpoints=[];s.mugRecovered=false;s.tea.visible=false;s.exit.active=true;s.gate.active=false;s.deaths=0;
     s.chapter=0;s.stage=stageNames[0];s.objective=index===0?workshopBeats[0].objective:routeHints[0];
     emit('levelStart',{title:l.title,enemy:l.enemy,boss:l.boss});
   }
@@ -112,7 +114,7 @@ export function createGame({ onEvent = () => {} }={}) {
     loadLevel(0);emit('reset');
   }
   function nextLevel() {
-    if(s.level===LEVELS.length-1){reset();return;}
+    if(s.level===PLAYABLE_LEVEL_COUNT-1){reset();return;}
     jumpEdge=punchEdge=false;loadLevel(s.level+1,true);
   }
   function burst(x,y,n,flavour,direction=0) {
@@ -486,9 +488,9 @@ export function createGame({ onEvent = () => {} }={}) {
     }
     if(s.boss.surrendered&&p.x>3830&&!s.finished){
       p.vx=0;p.attack=null;p.pose='idle';stage(6);
-      const final=s.level===LEVELS.length-1;
-      if(final){s.stage='finished';s.objective='Everyone is here. Time for tea.';s.finished=true;}
-      announce(final?'Four cups. One gadget. Well done, Dad.':'Tea is served. Take a breather.', 'win',8);
+      const final=s.level===PLAYABLE_LEVEL_COUNT-1;
+      if(final){s.stage='finished';s.objective='Dad recovered his mug.';s.finished=true;s.mugRecovered=true;}
+      announce(final?'Dad found his mug behind the gate.':'Tea is served. Take a breather.', 'win',8);
       burst(s.tea.x,s.tea.y-96,35,'party');
       emit('finish',{x:s.tea.x,y:s.tea.y,batteries:s.batteries,elapsed:s.elapsed,final});
       emit('levelClear',{elapsed:s.elapsed,final});
