@@ -65,3 +65,7 @@ body{display:block;padding:0;background:#101b24}
 
 .start #play{background:linear-gradient(180deg,#366985,#24465b);color:#fff2c8;border-color:#cdb480;box-shadow:0 4px #172534,0 8px 26px #0e162a9a}
 .start #play:hover{background:#447994}
+
+.overlay h1.rail-logo{font-size:clamp(21px,7vw,100px);line-height:.96;letter-spacing:-.02em;max-width:100%;text-wrap:nowrap}
+.overlay h1.rail-logo span{color:#f5cf7a;font-size:.81em;line-height:1.04;letter-spacing:.045em}
+.level-card{background-image:url("assets/chinatown-railway.webp?v=train-04")}

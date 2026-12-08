@@ -3,7 +3,7 @@ export function createTeaFlow({mount, hideReplay, showReplay, resetActions}){
  let playing=false, played=false, scene=null, pending=null, serial=0;
  function warm(){
    if(!scene)scene=mount();
-   if(!pending)pending=Promise.all(Array.from(scene.section.querySelectorAll('img'),image=>image.decode())).then(()=>true,()=>false);
+   if(!pending)pending=Promise.all(Array.from(scene.section.querySelectorAll('img')).filter(image=>image.getAttribute('src')).map(image=>image.decode())).then(()=>true,()=>false);
    return pending;
  }
  function complete(){

@@ -2,14 +2,15 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark"><title>Папа: всё включено · Пропавшая кружка</title>
-<link rel="stylesheet" href="style.css?v=action-03">
+<meta name="color-scheme" content="dark"><title>Операция «Подстаканник» — Чайнатаун</title>
+<link rel="stylesheet" href="style.css?v=train-04">
 <link rel="stylesheet" href="cutscene.css?v=opening-calm-01">
-<link rel="stylesheet" href="tea-outro.css?v=tea-02">
+<link rel="stylesheet" href="train-encounter.css?v=train-04">
+<link rel="stylesheet" href="train-epilogue.css?v=train-04">
 </head>
 <body>
 <main class="game-shell">
-  <header class="mast"><div class="brand"><span class="emblem">◆</span><strong>ПАПА<span class="punct">:</span> ВСЁ ВКЛЮЧЕНО</strong><span class="chapter-label">/ ИГРА ДЛЯ СВОИХ</span></div><div class="utility"><button id="sound" aria-label="Звук" aria-pressed="true" title="Звук">♫ <span>ЗВУК</span></button><button id="full" aria-label="Во весь экран" title="Во весь экран">⛶</button></div></header>
+  <header class="mast"><div class="brand"><span class="emblem">◆</span><strong>ОПЕРАЦИЯ <span class="punct">«ПОДСТАКАННИК»</span></strong><span class="chapter-label">/ ИГРА ДЛЯ СВОИХ</span></div><div class="utility"><button id="sound" aria-label="Звук" aria-pressed="true" title="Звук">♫ <span>ЗВУК</span></button><button id="full" aria-label="Во весь экран" title="Во весь экран">⛶</button></div></header>
   <div class="stage" id="stage">
     <canvas id="screen" width="1280" height="720" tabindex="0" aria-label="Игровое поле: Чайна-таун, отец и пропавшая кружка"></canvas>
     <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
@@ -21,14 +22,14 @@
     <div class="overlay start" id="front">
       <div class="front-copy">
       <div class="edition">СЕМЕЙНОЕ ПРИКЛЮЧЕНИЕ</div>
-      <h1>ПАПА<span>:</span><br>ВСЁ ВКЛЮЧЕНО</h1>
-      <p class="present">ПРОПАВШАЯ КРУЖКА</p>
+      <h1 class="rail-logo"><span>ОПЕРАЦИЯ</span><br>ПОДСТАКАННИК</h1>
+      <p class="present">ДЕЛО № 01 · ПРОПАВШИЙ СТАКАН</p>
       <button class="primary" id="play">НОВАЯ КАМПАНИЯ <span aria-hidden="true">→</span></button>
       </div>
     </div>
     <div id="level-card" class="level-card" role="status" aria-label="Уровень один. Чайна-таун." hidden>
       <div class="level-card-lines">
-        <p><span></span> УРОВЕНЬ 01 <span></span></p><strong>ЧАЙНАТАУН</strong><small>ПРОПАВШАЯ КРУЖКА</small>
+        <p><span></span> УРОВЕНЬ 01 <span></span></p><strong>ЧАЙНАТАУН</strong><small>ДЕЛО № 01 · ПРОПАВШИЙ СТАКАН</small>
       </div>
     </div>
     <div class="overlay centre" id="modal" hidden><div><p class="edition" id="modal-tag">ПЕРЕРЫВ</p><h2 id="modal-title">Пауза</h2><p id="modal-copy"></p><button class="primary" id="resume">ПРОДОЛЖИТЬ</button><button class="secondary" id="restart">НАЧАТЬ ЗАНОВО</button></div></div>
@@ -36,5 +37,5 @@
   </div>
   <footer class="guide"><div><kbd>←</kbd><kbd>→</kbd><span>ДВИЖЕНИЕ</span></div><div><kbd>ПРОБЕЛ</kbd><span>ПРЫЖОК</span></div><div><kbd>J</kbd><span>УДАР</span></div><div><kbd>ESC</kbd><span>ПАУЗА</span></div><span class="gamepad" id="pad">○ ГЕЙМПАД</span></footer>
   <aside class="touch" id="touch" aria-label="Экранные кнопки" hidden><button data-key="ArrowLeft" aria-label="Влево">←</button><button data-key="ArrowRight" aria-label="Вправо">→</button><span></span><button data-key="KeyJ" aria-label="Удар">✦</button><button data-key="Space" aria-label="Прыжок">↑</button></aside>
-</main><script type="module" src="main.js?v=action-03"></script>
+</main><script type="module" src="main.js?v=train-04"></script>
 </body></html>

@@ -1,4 +1,5 @@
-export const VIEW_W = 1280, VIEW_H = 720, LEVEL_W = 4100;
+export const VIEW_W = 1280, VIEW_H = 720, LEVEL_W = 5600;
+export const CHINATOWN = Object.freeze({width:LEVEL_W,encounterX:4570,bossX:5040,arenaLeft:4540,arenaRight:5210,gateX:4510,exitX:5275,finishX:5340,teaX:5390});
 const DT = 1 / 120, FLOOR = 625, MUG_DURATION = 12;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const approach = (n, to, delta) => n + clamp(to - n, -delta, delta);
@@ -7,10 +8,11 @@ const sign = (x, fallback=1) => Math.sign(x)||fallback;
 const P = (x,y,w,h,oneWay = false,skin='deck') => ({x,y,w,h,oneWay,skin});
 const LEVELS = [
   { id:'workshop', boss:'son', enemy:'sparrer', title:'Chinatown', hp:6, pace:1,
-    pits:[], ledges:[], enemies:[704,1495,1732,2495,2690],
-    waves:[{start:422,gate:1080},{start:1210,gate:1940},{start:2220,gate:2910}],
+    pits:[], ledges:[], enemies:[704,1495,1732,2495,2690,3300,3490,4130,4350],
+    rivals:['a','b','a','c','b','c','a','b','c'],
+    waves:[{start:422,gate:1080},{start:1210,gate:1940},{start:2220,gate:2910},{start:3090,gate:3650},{start:3880,gate:4500}],
     mug:[2055,572], speed:56, text:'“I was keeping your mug safe, Dad.”', safe:[],
-    markers:[{x:395,y:480,key:'punch'},{x:2055,y:478,key:'mug'},{x:2962,y:486,key:'boss'}] },
+    markers:[{x:395,y:480,key:'punch'},{x:2055,y:478,key:'mug'},{x:4520,y:486,key:'boss'}] },
   { id:'clocks', boss:'sister', enemy:'clock', title:'The Clock Corridor', hp:5, pace:1.04,
     pits:[[925,1115],[2145,2340]], enemies:[485,798,1305,1700,2510,2720],
     ledges:[[315,532,220],[615,467,215],[945,519,152],[1180,504,220],[1465,444,212],[1793,489,228],[2161,520,162],[2450,477,230]],
@@ -46,29 +48,31 @@ const workshopBeats = [
  {x:422,id:'punch',objective:'The tea-house club invites you to a friendly spar.'},
  {x:1210,id:'workshop',objective:'Two club partners. Spar with them one at a time.'},
  {x:1940,id:'mug',objective:'Want a power-up? Press J by the mug.'},
- {x:2220,id:'brawl',objective:'Finish the last friendly sparring round.'},
- {x:2910,id:'arena',objective:'Wait for the son’s opening, then punch.'},
+ {x:2220,id:'brawl',objective:'Finish the market sparring round.'},
+ {x:3090,id:'alley',objective:'Spar with the club partners in the side alley.'},
+ {x:3880,id:'night-market',objective:'One last club round before the tea house.'},
+ {x:4500,id:'arena',objective:'The tea house is just ahead.'},
 ];
 const stageNames=['route','route','route','route','boss','surrender','intermission'];
 function levelPlatforms(level){
  const floor=[];
  let start=-200;
  for(const [left,right] of level.pits){floor.push(P(start,FLOOR,left-start,180,false,'floor'));start=right;}
- floor.push(P(start,FLOOR,4230-start,180,false,'floor'));
+ floor.push(P(start,FLOOR,LEVEL_W+130-start,180,false,'floor'));
  return floor.concat(level.ledges.map(([x,y,w],i)=>P(x,y,w,i===2||i===6?26:34,true,i===2||i===6?'bridge':'shelf')));
 }
 function levelBatteries(level){
  return [{x:300,y:551},...level.ledges.map(([x,y,w],i)=>({x:x+w*(i%2?.63:.36),y:y-72})),{x:2850,y:551}];
 }
-export function createGame({ onEvent = () => {} }={}) {
+export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
   const s = {
     player: null, platforms: [], foes: [], pickups: [], snacks:{tea:0,bun:0}, mug: null, boss: null, particles: [],
     viewport: {w: VIEW_W, h: VIEW_H}, levelWidth: LEVEL_W, floorY: FLOOR, cameraX: 0,
     stage: stageNames[0], objective: routeHints[0], chapter:0, level:0, levelCount:PLAYABLE_LEVEL_COUNT, levelId:LEVELS[0].id, levelTitle:LEVELS[0].title, routeMarkers:[], streetWaves:null, beat:'', hazards:[], campaignElapsed:0,
     elapsed: 0, realTime: 0, started: false, paused: false, finished: false,
     hitstop:0, shake:0, pulse:0, impact:null, feedback: null, batteries:0, checkpoints: [],
-    tea: {x: 3890, y:FLOOR, visible:false}, gate: {x:2880, active:false},
-    exit: {x:3775, active: true}, deaths:0,
+    bossEncounterPending:false,bossEncounterPlayed:false, tea: {x: CHINATOWN.teaX, y:FLOOR, visible:false}, gate: {x:CHINATOWN.gateX, active:false},
+    exit: {x:CHINATOWN.exitX, active: true}, deaths:0,
   };
   let acc=0, jumpEdge=false,punchEdge=false,startEdge=false, lastInput = {}, prng;
   function emit(type, payload={}) { onEvent(type, {...payload, level:s.level, levelId:s.levelId, stage:s.stage, t:s.elapsed}); }
@@ -89,7 +93,7 @@ export function createGame({ onEvent = () => {} }={}) {
   }
   function freshBoss() {
     const l=LEVELS[s.level];
-    return {kind:l.boss,x:3560,y:FLOOR,w:l.boss==='brother'?91:l.boss==='son'?86:77,h:l.boss==='son'?194:l.boss==='brother'?142:134,vx:0,vy:0,hp:l.hp,maxHp:l.hp,
+    return {kind:l.boss,x:CHINATOWN.bossX,y:FLOOR,w:l.boss==='brother'?91:l.boss==='son'?86:77,h:l.boss==='son'?194:l.boss==='brother'?142:134,vx:0,vy:0,hp:l.hp,maxHp:l.hp,
       facing:-1,face:-1,mode:'standby',timer:0,phase:0,active:false,surrendered:false,downTime:0,
       pattern:'',pose:'idle',openingHits:0,flash:0,grounded:true,hitThis:false,hazardMade:false};
   }
@@ -97,15 +101,15 @@ export function createGame({ onEvent = () => {} }={}) {
     const l=LEVELS[index];
     s.streetWaves=l.waves?{index:0,total:l.waves.length,remaining:1,gateX:l.waves[0].gate,gateTop:235,mode:'approach'}:null;
     s.level=index;s.levelId=l.id;s.levelTitle=l.title;s.routeMarkers=(l.markers??[]).map(o=>({...o}));s.beat=index===0?'learn':'';s.player=freshPlayer();s.platforms=levelPlatforms(l);
-    s.foes=l.enemies.map((x,i)=>({kind:l.enemy,x,id:i,home:x,rest:i%2?70:55,hp:l.enemy==='toolbox'||(index===0&&i===l.enemies.length-1)?2:1,pace:l.speed,
-      wave:index===0?(i===0?0:i<3?1:2):null,active:index!==0,dormant:index===0,
-      y:FLOOR,w:l.enemy==='toolbox'?84:67,h:l.enemy==='sparrer'?126:l.enemy==='toolbox'?77:72,vx:0,vy:0,alive:true,dead:false,
+    s.foes=l.enemies.map((x,i)=>({kind:l.enemy,x,id:i,home:x,rest:i%2?70:55,hp:l.enemy==='toolbox'||(index===0&&[4,8].includes(i))?2:1,pace:l.speed,variant:l.rivals?.[i]??'a',
+      wave:l.waves?l.waves.findIndex(w=>x>=w.start&&x<w.gate):null,active:index!==0,dormant:index===0,
+      y:FLOOR,w:l.enemy==='toolbox'?84:67,h:l.enemy==='sparrer'?({a:145,b:151,c:157}[l.rivals?.[i]]??145):l.enemy==='toolbox'?77:72,vx:0,vy:0,alive:true,dead:false,
       face:i%2?1:-1,facing:i%2?1:-1,stun:0,flash:0,phase:i*.7,telegraph:0,mode:'patrol',sparTimer:0}));
     s.snacks={tea:0,bun:0};s.pickups=levelBatteries(l).map((o,i)=>({...o,id:i,kind:'battery',taken:false,w:21,h:32}));
     s.mug={x:l.mug[0],y:l.mug[1],w:58,h:58,taken:false,kind:'mug',manual:index===0,ready:false};
     s.boss=freshBoss();s.particles=[];s.hazards=[];s.cameraX=0;s.elapsed=0;s.realTime=0;
     s.started=keepStarted;s.paused=false;s.finished=false;s.hitstop=0;s.shake=0;s.pulse=0;s.impact=null;s.feedback=null;s.batteries=0;
-    s.checkpoints=[];s.mugRecovered=false;s.tea.visible=false;s.exit.active=true;s.gate.active=false;s.deaths=0;
+    s.checkpoints=[];s.mugRecovered=false;s.bossEncounterPending=false;s.bossEncounterPlayed=false;s.tea.visible=false;s.exit.active=true;s.gate.active=false;s.deaths=0;
     s.chapter=0;s.stage=stageNames[0];s.objective=index===0?workshopBeats[0].objective:routeHints[0];
     emit('levelStart',{title:l.title,enemy:l.enemy,boss:l.boss});
   }
@@ -303,12 +307,14 @@ export function createGame({ onEvent = () => {} }={}) {
   }
   function sparrer(e,p,dt) {
     const dist=Math.abs(p.x-e.x), look=sign(p.x-e.x,e.facing);
+    const wind=e.variant==='a'?.62:e.variant==='b'?.67:.72;
+    const rush=e.variant==='a'?266:e.variant==='b'?292:306;
     e.sparTimer=Math.max(0,e.sparTimer-dt);
     if(e.mode==='charge'){
-      e.vx=0;e.telegraph=1-e.sparTimer/.62;
+      e.vx=0;e.telegraph=1-e.sparTimer/wind;
       if(!e.sparTimer){e.mode='rush';e.sparTimer=.38;e.telegraph=0;emit('enemyRush',{x:e.x,y:e.y,kind:e.kind});}
     }else if(e.mode==='rush'){
-      e.vx=e.facing*(e.id===0?266:306);
+      e.vx=e.facing*rush;
       if(!e.sparTimer){e.mode='recover';e.sparTimer=.78;e.vx=0;}
     }else if(e.mode==='recover'){
       e.vx=0;
@@ -316,7 +322,7 @@ export function createGame({ onEvent = () => {} }={}) {
     }else{
       e.mode='patrol';e.telegraph=0;
       if(dist<220 && Math.abs(p.y-e.y)<120 && e.grounded){
-        face(e,look);e.mode='charge';e.sparTimer=.62;e.vx=0;
+        face(e,look);e.mode='charge';e.sparTimer=wind;e.vx=0;
         emit('enemyWarn',{x:e.x,y:e.y,kind:e.kind,windup:e.sparTimer});
       }else{
         if(Math.abs(e.x-e.home)>=e.rest&&sign(e.x-e.home)===e.facing)face(e,-e.facing);
@@ -401,7 +407,7 @@ export function createGame({ onEvent = () => {} }={}) {
       s.hitstop=.033;burst(impact?.x??b.x,impact?.y??b.y-92,8,'block',p.facing);emit('block',{x:b.x,y:b.y-85,impact});return;
     }
     const impact=s.level===0?impactAt(p,a,b):null;
-    b.openingHits++;b.hp=Math.max(0,b.hp-(a.boosted?2:1));b.flash=.20;b.x=clamp(b.x+p.facing*20,2960,3690);
+    b.openingHits++;b.hp=Math.max(0,b.hp-(a.boosted?2:1));b.flash=.20;b.x=clamp(b.x+p.facing*20,CHINATOWN.arenaLeft,CHINATOWN.arenaRight);
     b.mode='stagger';b.timer=b.kind==='son'?.49:.62;b.pose='stagger';s.hitstop=.09;s.shake=.19;
     burst(impact?.x??b.x,impact?.y??b.y-87,a.boosted?25:16,'spark',p.facing);
     emit('hit',{kind:b.kind,x:b.x,y:b.y-85,boss:true,hp:b.hp,boosted:a.boosted,impact});
@@ -426,7 +432,7 @@ export function createGame({ onEvent = () => {} }={}) {
       h.x+=h.vx*dt;h.ttl-=dt;
       if(overlaps(p,h,-3,-5)){h.ttl=0;hurt(h.x,h.kind);}
     }
-    s.hazards=s.hazards.filter(h=>h.ttl>0&&h.x>2870&&h.x<3795);
+    s.hazards=s.hazards.filter(h=>h.ttl>0&&h.x>CHINATOWN.gateX&&h.x<CHINATOWN.exitX+20);
     b.flash=Math.max(0,b.flash-dt);b.timer-=dt;
     const v=b.phase%2;
     if(b.mode==='intro'){
@@ -434,7 +440,7 @@ export function createGame({ onEvent = () => {} }={}) {
       if(b.timer<=0){b.mode='approach';b.timer=.43;}
     }else if(b.mode==='approach'){
       b.pose='run';face(b,sign(p.x-b.x,b.facing));
-      b.x=clamp(b.x+b.facing*(b.kind==='brother'?103:142)*dt,2960,3690);
+      b.x=clamp(b.x+b.facing*(b.kind==='brother'?103:142)*dt,CHINATOWN.arenaLeft,CHINATOWN.arenaRight);
       if(b.timer<=0||Math.abs(b.x-p.x)<146){
         b.mode='windup';b.pose='windup';b.timer=cfg.wind[v];face(b,sign(p.x-b.x,b.facing));b.pattern=cfg.pattern[v];
         emit('bossWarn',{x:b.x,y:b.y,pattern:b.pattern,boss:b.kind});
@@ -448,7 +454,7 @@ export function createGame({ onEvent = () => {} }={}) {
     }else if(b.mode==='attack'){
       const time=cfg.attack[v]-b.timer;
       b.vx=b.facing*cfg.run[v];
-      b.x=clamp(b.x+b.vx*dt,2960,3690);
+      b.x=clamp(b.x+b.vx*dt,CHINATOWN.arenaLeft,CHINATOWN.arenaRight);
       if(cfg.lift[v]){b.y+=b.vy*dt;b.vy+=v&&b.kind==='sister'?2050*dt:1850*dt;b.y=Math.min(FLOOR,b.y);}
       if((b.pattern==='stomp'&&time>.34)||(b.pattern==='tea-puff'&&time>.14))makeHazard(b);
       const reach=b.kind==='son'?{...b,x:b.x+b.facing*(v?29:19),w:b.w+(v?34:22),h:v?b.h*.72:b.h}:b;
@@ -501,12 +507,16 @@ export function createGame({ onEvent = () => {} }={}) {
     if(p.x>1450&&s.chapter<2)stage(2);
     if(p.x>2330&&s.chapter<3)stage(3);
     for(const x of l.safe)if(p.x>x+5&&p.y>565&&p.grounded) checkpoint(x);
-    if(p.x>2980&&s.chapter<=3&&!s.boss.surrendered&&(!s.streetWaves||s.streetWaves.mode==='done')){
-      checkpoint(2920);s.gate.active=true;
-      const b=s.boss;b.active=true;b.mode='intro';b.timer=1.14;b.pose='idle';
-      stage(4);announce(l.text,'boss',2.45);emit('bossIntro',{x:b.x,y:b.y,boss:b.kind});
+    if(p.x>CHINATOWN.encounterX&&s.chapter<=3&&!s.boss.surrendered&&!s.bossEncounterPending&&(!s.streetWaves||s.streetWaves.mode==='done')){
+      checkpoint(CHINATOWN.encounterX-34);
+      if(cinematicBoss&&!s.bossEncounterPlayed){
+        p.vx=0;p.vy=0;p.attack=null;p.pose='idle';
+        s.bossEncounterPending=true;s.stage='encounter';s.objective='Dad reaches the tea house.';
+        s.cameraX=clamp(p.x-VIEW_W*.40,0,LEVEL_W-VIEW_W);
+        emit('bossEncounter',{x:p.x,y:p.y,boss:s.boss.kind});
+      }else activateBossFight();
     }
-    if(s.boss.surrendered&&p.x>3830&&!s.finished){
+    if(s.boss.surrendered&&p.x>CHINATOWN.finishX&&!s.finished){
       p.vx=0;p.attack=null;p.pose='idle';stage(6);
       const final=s.level===PLAYABLE_LEVEL_COUNT-1;
       if(final){s.stage='finished';s.objective='Dad recovered his mug.';s.finished=true;s.mugRecovered=true;}
@@ -519,7 +529,20 @@ export function createGame({ onEvent = () => {} }={}) {
     const target=clamp(p.x-VIEW_W*(s.boss.active?.48:.40)+p.vx*.12,0,LEVEL_W-VIEW_W);
     s.cameraX=lerp(s.cameraX,target,1-Math.exp(-dt*5.2));
   }
+  function activateBossFight(){
+    s.gate.active=true;
+    const b=s.boss;b.active=true;b.mode='intro';b.timer=1.14;b.pose='idle';
+    stage(4);announce(LEVELS[s.level].text,'boss',2.45);emit('bossIntro',{x:b.x,y:b.y,boss:b.kind});
+  }
+  function beginBossFight(){
+    if(!s.bossEncounterPending||s.stage!=='encounter')return false;
+    s.bossEncounterPending=false;s.bossEncounterPlayed=true;
+    jumpEdge=punchEdge=startEdge=false;
+    activateBossFight();return true;
+  }
   function fixed(dt,input) {
+    if(s.bossEncounterPending){jumpEdge=punchEdge=startEdge=false;return;}
+
     if(startEdge){startEdge=false;if(s.finished||s.stage==='intermission'){nextLevel();return;}
       if(s.started){s.paused=!s.paused;emit('pause',{paused:s.paused});}
       else {s.started=true;emit('start');}
@@ -546,5 +569,5 @@ export function createGame({ onEvent = () => {} }={}) {
     while(acc>=DT){acc-=DT;fixed(DT,lastInput);}
     return s;
   }
-  reset();return { state:s,update,reset };
+  reset();return { state:s,update,reset,beginBossFight };
 }

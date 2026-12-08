@@ -1,0 +1,13 @@
+.train-epi{position:absolute;inset:0;z-index:37;container-type:inline-size;overflow:hidden;background:#17141b}
+.train-epi[hidden],.train-epi [hidden]{display:none}
+.train-epi figure,.train-epi svg,.train-epi-bg{position:absolute;inset:0;width:100%;height:100%;margin:0}
+.train-epi-bg{object-fit:fill;image-rendering:pixelated}
+.train-epi .train-actor,.train-epi .train-hand{position:absolute;object-fit:contain;image-rendering:pixelated}
+.train-epi .train-actor{height:65%;width:26%;bottom:2.5%;object-position:center bottom}
+.train-epi .train-hand{transform-origin:90% 45%}
+.train-epi .train-dialogue{position:absolute;right:4%;top:12%;min-width:16ch;margin:0;padding:.6em .8em;border:2px solid #251e27;border-radius:10px;background:#fff3d4;color:#1b1721;box-shadow:0 3px #201c29;font:900 clamp(.5rem,1.8cqw,1.2rem)/1.15 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.045em}
+.train-epi .train-dialogue::after{content:'';position:absolute;top:72%;left:-10px;border-top:8px solid #fff3d4;border-left:10px solid transparent;filter:drop-shadow(-1px 2px #302639)}
+.train-epi .train-skip{position:absolute;left:50%;bottom:2.4%;transform:translateX(-50%);white-space:nowrap;z-index:3;font:700 clamp(.62rem,1.4cqw,.95rem) system-ui;color:#fff4d8;background:#1a2934;border:1px solid #f1d2a974;border-radius:4px;padding:.3em .6em;cursor:pointer}
+.train-epi .train-shade{position:absolute;inset:0;background:#17141b;opacity:0;pointer-events:none}
+.game-shell:has(.train-epi:not([hidden])) .guide{visibility:hidden}
+.train-epi .train-reader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
