@@ -9,7 +9,7 @@
 .papa-cutscene-skip:focus-visible{outline:2px solid #ffdc84;outline-offset:3px}
 .papa-walker{position:absolute;left:var(--along,5%);bottom:14%;height:41%;width:21%;transform:translateY(var(--bounce,0));pointer-events:none}
 .papa-walker img{position:absolute;inset:auto auto 0 0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
-.papa-walker img+img{left:59%;bottom:18%;width:35%;height:29%;transform:rotate(-5deg)}
+.papa-walker img+img{left:53%;bottom:13%;width:29%;height:26%;transform:rotate(-5deg)}
 .papa-cutscene[data-walk="baked"] .papa-walker{display:none}
 .papa-steam{pointer-events:none;position:absolute;left:55%;top:48%;width:9%;height:18%;opacity:.25}
 .papa-steam i{position:absolute;left:24%;top:85%;width:5px;height:7px;background:#ffe8b1;animation:papa-vapour 1.5s linear infinite}

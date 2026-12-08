@@ -3,7 +3,7 @@ import {createInput} from './input.js';
 import {createCutscene} from './cutscene.js';
 const get=id=>document.getElementById(id);
 const c=get('screen'),ctx=c.getContext('2d',{alpha:false}),W=1280,H=720,G=625;
-const intro=createCutscene({entryWalk:true});
+const intro=createCutscene({entryWalk:true,onCue:cutsceneSound});
 const D=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
 const image=(f)=>{const a=new Image();a.src='assets/'+f;return a;};
@@ -28,6 +28,24 @@ const txt={
 function toast(v){if(!v)return;get('toast').textContent=v;get('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>get('toast').classList.remove('show'),2100);}
 const sounds={jump:[150,420,.15,'triangle'],punch:[190,52,.09,'triangle'],hit:[110,35,.12,'square'],hurt:[140,45,.21,'triangle'],pickup:[620,910,.16,'sine'],powerCharge:[190,640,.46,'sine'],powerStart:[380,880,.42,'triangle'],powerEnd:[460,125,.36,'sine'],bossWarn:[300,185,.18,'triangle'],bossDefeat:[500,850,.55,'triangle'],finish:[540,1000,.45,'sine']};
 function beep(type){if(!ac||muted||!sounds[type])return;const [a,b,d,f]=sounds[type],t=ac.currentTime,s=ac.createOscillator(),v=ac.createGain();s.type=f;s.frequency.setValueAtTime(a,t);s.frequency.exponentialRampToValueAtTime(b,t+d);v.gain.setValueAtTime(.034,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(v).connect(ac.destination);s.start(t);s.stop(t+d+.02);}
+function cutsceneSound(key){
+ if(!ac||muted)return;
+ const t=ac.currentTime;
+ // Quiet, original procedural foley: cabin step, chair scuff, clock and little brass resonances.
+ if(key==='notice'){const o=ac.createOscillator(),v=ac.createGain();
+  o.type='sine';o.frequency.setValueAtTime(508,t);o.frequency.exponentialRampToValueAtTime(336,t+.34);
+  v.gain.setValueAtTime(.017,t);v.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.36);return;
+ }
+ const opt={clock:[.036,2280,.025],foot:[.13,185,.07],chair:[.36,570,.033],set:[.145,1240,.064]}[key];
+ if(!opt)return;const [d,hz,vol]=opt,n=Math.round(d*ac.sampleRate),b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);
+ let smooth=0,prev=0;
+ for(let i=0;i<n;i++){const noise=Math.random()*2-1;smooth=.77*smooth+.23*noise;const j=i/ac.sampleRate;
+  const env=(1-Math.exp(-j*550))*Math.exp(-j/(d*.225));const ring=key==='set'?Math.sin(j*3470)*.35*Math.exp(-j*22):0;
+  a[i]=(smooth*.65+(noise-prev)*.22+ring)*env;prev=noise;
+ }
+ const q=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();q.buffer=b;f.type='lowpass';f.frequency.value=hz;v.gain.value=vol;
+ q.connect(f).connect(v).connect(ac.destination);q.start(t);
+}
 function event(type,detail){if(typeof type==='object'){detail=type;type=type.type;}beep(type);if(type==='bossIntro'||type==='bossDefeat'){
  const k=['son','sister','brother','mum'][detail?.level??0];toast(familyLabels[k]+': «'+(type==='bossIntro'?eventIntro[k]:eventWin[k])+'»');
  }else if(type==='levelStart'){toast('УРОВЕНЬ '+String((detail?.level??0)+1).padStart(2,'0')+' · '+levelNames[detail?.level??0]);}else toast(txt[type]);if(type==='powerStart'){flash=.38;kick=4}if(type==='hit'||type==='hurt')kick=D?0:6;if(type==='bossDefeat')flash=.13;}

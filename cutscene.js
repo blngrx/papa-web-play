@@ -1,5 +1,9 @@
 const asset = name => new URL('./assets/'+name+'.webp', import.meta.url).href;
 const duration=10400;
+const cues=[
+ [300,'clock'],[630,'foot'],[1120,'foot'],[1460,'clock'],[1630,'foot'],[2120,'foot'],[2510,'clock'],[2620,'foot'],
+ [3120,'chair'],[3940,'set'],[4490,'clock'],[5480,'clock'],[6480,'clock'],[7440,'clock'],[8650,'notice']
+];
 const phases=[
   {name:'entry',at:0,caption:''},
   {name:'reach',at:3540,caption:'Так… где кружка?'},
@@ -22,7 +26,7 @@ export function createCutscene(options={}){
   }));
   const walker=document.createElement('div');walker.className='papa-walker';walker.setAttribute('aria-hidden','true');
   const hero=new Image();hero.alt='';const poses=Array.from({length:4},(_,i)=>{const a=new Image();a.src=asset('dad-run'+i);return a});
-  const kettle=new Image();kettle.alt='';kettle.src=asset('teapot');
+  const kettle=new Image();kettle.alt='';kettle.src=asset('cutscene-kettle');
   walker.append(hero,kettle);shots.entry.shot.append(walker);
   const steam=document.createElement('div');steam.className='papa-steam';steam.setAttribute('aria-hidden','true');
   for(let i=0;i<3;i++)steam.append(document.createElement('i'));
@@ -32,11 +36,12 @@ export function createCutscene(options={}){
   const captions=document.createElement('p');captions.className='papa-cutscene-caption';captions.setAttribute('aria-live','polite');
   const button=document.createElement('button');button.type='button';button.className='papa-cutscene-skip';button.textContent='Пропустить вступление';
   root.append(letter,captions,button);host.append(root);
-  let live=false, frame=0, complete=null, prior=null, current=-1, started, previous;
+  let live=false, frame=0, complete=null, prior=null, current=-1, started, previous,cueIdx=0;
   const smooth=x=>x*x*(3-2*x);
   function paint(now){
     if(!live)return;
     const elapsed=Math.max(0,now-started), idx=elapsed>=phases[3].at?3:elapsed>=phases[2].at?2:elapsed>=phases[1].at?1:0;
+    while(cueIdx<cues.length&&cues[cueIdx][0]<=elapsed){const [at,key]=cues[cueIdx++];if(elapsed-at<140)options.onCue?.(key);}
     const spec=phases[idx], shot=shots[spec.name], progress=Math.max(0,Math.min(1,(elapsed-spec.at)/(idx===0?3540:idx===1?3120:idx===2?1860:1880)));
     if(idx!==current){
       if(current<0||phases[current].name!==spec.name){for(const v of Object.values(shots))v.shot.classList.toggle('is-current',v===shot);}
@@ -76,7 +81,7 @@ export function createCutscene(options={}){
   return {
     play({onDone}={}){
       if(live)return;
-      live=true;current=-1;previous=-1;complete=typeof onDone==='function'?onDone:null;prior=document.activeElement;
+      live=true;current=-1;previous=-1;cueIdx=0;complete=typeof onDone==='function'?onDone:null;prior=document.activeElement;
       root.hidden=false;document.addEventListener('keydown',keys,true);button.focus({preventScroll:true});
       started=performance.now();paint(started);
     }, skip:finish
