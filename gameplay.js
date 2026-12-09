@@ -1,5 +1,6 @@
 export const VIEW_W = 1280, VIEW_H = 720, LEVEL_W = 5600;
 export const CHINATOWN = Object.freeze({width:LEVEL_W,encounterX:4570,bossX:5040,arenaLeft:4540,arenaRight:5210,gateX:4510,exitX:5275,finishX:5340,teaX:5390});
+export const MARKET_SCALE=Object.freeze({dad:222,dadW:79,powered:246,poweredW:91,sister:205,sisterW:87});
 export const SUPERMARKET=Object.freeze({width:4240,encounterX:3150,bossX:3530,arenaLeft:3090,arenaRight:3860,gateX:3120,exitX:3935,finishX:4000,teaX:4050});
 export const CLOCK_CORRIDOR=SUPERMARKET; // Old map import remains valid during the visual migration.
 export const MARKET_CART=Object.freeze({w:116,h:69});
@@ -97,15 +98,16 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
   }
   function freshPlayer(x=170) {
     const street=s.level===0;
-    const w=street?72:64,h=street?170:132;
-    return {x,y:FLOOR,vx:0,vy:0,w,h,baseW:w,baseH:h,powerW:street?94:76,powerH:street?198:165,face:1,facing:1,
+    const market=s.level===1;
+    const w=street?72:market?MARKET_SCALE.dadW:64,h=street?170:market?MARKET_SCALE.dad:132;
+    return {x,y:FLOOR,vx:0,vy:0,w,h,baseW:w,baseH:h,powerW:street?94:market?MARKET_SCALE.poweredW:76,powerH:street?198:market?MARKET_SCALE.powered:165,face:1,facing:1,
       hp:5,maxHp:5,grounded:true,coyote:0.105,buffer:0,jumpAge:0,airtime:0,gait:0,walkPhase:0,
       pose:'idle',attack:null,wind:0,stun:0,invul:0,charge:0,power:0,maxPower:MUG_DURATION,
       powered:false,flash:0,combo:0,punchBuffer:0,checkpoint:x,squash:0,landed:0};
   }
   function freshBoss() {
     const l=LEVELS[s.level];
-    return {kind:l.boss,x:map.bossX,y:FLOOR,w:l.boss==='brother'?91:l.boss==='son'?86:77,h:l.boss==='son'?194:l.boss==='brother'?142:134,vx:0,vy:0,hp:l.hp,maxHp:l.hp,
+    return {kind:l.boss,x:map.bossX,y:FLOOR,w:l.boss==='brother'?91:l.boss==='son'?86:l.boss==='sister'?MARKET_SCALE.sisterW:77,h:l.boss==='son'?194:l.boss==='brother'?142:l.boss==='sister'?MARKET_SCALE.sister:134,vx:0,vy:0,hp:l.hp,maxHp:l.hp,
       facing:-1,face:-1,mode:'standby',timer:0,phase:0,active:false,surrendered:false,downTime:0,
       pattern:'',pose:'idle',openingHits:0,flash:0,grounded:true,hitThis:false,hazardMade:false};
   }
@@ -247,10 +249,11 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
   function groundStrike(p, a) {
     // Relative to actor feet and facing. A compact horizontal band, not the player body AABB.
     const tip = a.boosted?(a.low?[118,-56,18]:[121,-136,19]):(a.low?[100,-50,15]:[103,-119,17]);
-    const front = p.x + tip[0]*p.facing, back = p.x + (a.boosted?26:20)*p.facing;
-    const y = p.y + tip[1];
+    const market=s.level===1,scale=market?(a.boosted?1.24:1.30):1;
+    const front = p.x + tip[0]*(market?1.27:1)*p.facing, back = p.x + (a.boosted?26:20)*scale*p.facing;
+    const y = p.y + tip[1]*scale;
     a.tip={x:front,y};
-    a.hitbox={left:Math.min(front,back),right:Math.max(front,back),top:y-tip[2],bottom:y+tip[2]};
+    a.hitbox={left:Math.min(front,back),right:Math.max(front,back),top:y-tip[2]*scale,bottom:y+tip[2]*scale};
   }
   function impactAt(p,a,e,blocked=false) {
     // Stage zero's visual cue is clipped to the actual edge reached by the live fist.
@@ -263,16 +266,17 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
   function beginPunch(p) {
     const boosted=p.powered, follow=p.attack?.age>.19, street=s.level===0;
     // Once selected, the strike style cannot silently change midway through a fist animation.
-    const low=street&&s.foes.some(e=>{
+    const market=s.level===1;
+    const low=(street||market)&&s.foes.some(e=>{
       const dx=(e.x-p.x)*p.facing;
-      return e.kind==='sparrer'&&!e.dead&&!e.dormant&&dx>=-12&&dx<(boosted?180:158)&&Math.abs(e.y-p.y)<76;
+      return e.kind===(street?'sparrer':'grocery')&&!e.dead&&!e.dormant&&dx>=-12&&dx<(boosted?180:158)&&Math.abs(e.y-p.y)<76;
     });
     p.combo=follow?1:0;
     p.attack={age:0,phase:'windup',duration:street?(boosted?.277:.286):(boosted?.31:.33),
       windup:street?(boosted?.046:.056):(boosted?.063:.082),
       end:street?(boosted?.139:.128):(boosted?.164:.153),
       boosted,low,targets:new Set(),impact:null,number:p.combo+1};
-    if(street)groundStrike(p,p.attack);
+    if(street||market)groundStrike(p,p.attack);
     p.punchBuffer=0;emit('punch',{x:p.x,y:p.y,direction:p.facing,boosted,low,combo:p.combo});
   }
   function hero(dt, input) {
@@ -317,7 +321,7 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
       if(a.age>=a.duration)p.attack=null;
       else {
         a.phase=a.age<a.windup?'windup':a.age<a.end?'strike':'recovery';
-        if(s.level===0)groundStrike(p,a);
+        if(s.level<=1)groundStrike(p,a);
       }
     }
     p.pose=p.charge>0?'drink':p.stun>0?'hurt':p.attack?p.attack.phase:!p.grounded?(p.vy<=0?'jump':'fall'):p.landed>0?'land':vel>32?'run':'idle';
@@ -408,7 +412,7 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
   function hitTargets() {
     const p=s.player,a=p.attack;
     if(!a||a.phase!=='strike')return;
-    const reach=a.boosted?142:110;
+    const reach=s.level===1?(a.boosted?151:123):(a.boosted?142:110);
     const hits=e=>{
       if(a.hitbox){
         const {left,right,top,bottom}=a.hitbox;
@@ -438,7 +442,7 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
         }else announce('Warranty expired.', 'hit',.85);
       }
       s.hitstop=a.boosted?.095:.068;s.shake=a.boosted?.24:.12;
-      const impact=s.level===0?impactAt(p,a,e):null;
+      const impact=s.level<=1?impactAt(p,a,e):null;
       burst(impact?.x??e.x,impact?.y??e.y-35,a.boosted?26:15,'spark',p.facing);
       emit('hit',{kind:e.kind,x:e.x,y:e.y-40,broken:e.dead,boosted:a.boosted,impact});
     }
@@ -446,10 +450,10 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     if(!b.active||b.surrendered||a.targets.has('boss')||b.flash>0||!hits(b))return;
     a.targets.add('boss');
     if(!['recover','stagger'].includes(b.mode)||b.openingHits>=(b.kind==='sister'&&b.phase<3?1:2)){
-      const impact=s.level===0?impactAt(p,a,b,true):null;
+      const impact=s.level<=1?impactAt(p,a,b,true):null;
       s.hitstop=.033;burst(impact?.x??b.x,impact?.y??b.y-92,8,'block',p.facing);emit('block',{x:b.x,y:b.y-85,impact});return;
     }
-    const impact=s.level===0?impactAt(p,a,b):null;
+    const impact=s.level<=1?impactAt(p,a,b):null;
     b.openingHits++;b.hp=Math.max(0,b.hp-(a.boosted?2:1));b.flash=.20;b.x=clamp(b.x+p.facing*20,map.arenaLeft,map.arenaRight);
     b.mode='stagger';b.timer=b.kind==='son'?.49:.62;b.pose='stagger';s.hitstop=.09;s.shake=.19;
     burst(impact?.x??b.x,impact?.y??b.y-87,a.boosted?25:16,'spark',p.facing);
@@ -622,7 +626,7 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
         }else{
           const target=clamp(p.x,2760,map.width-170);
           b.laneStart=target-36;b.laneEnd=target+36;
-          b.marketZones=[-180,0,180].map(d=>({x:target+d,w:74})).filter(z=>z.x>=2650&&z.x<=map.width-55);
+          b.marketZones=[-180,0,180].map(d=>({x:target+d,w:60})).filter(z=>z.x>=2650&&z.x<=map.width-55);
         }
         emit('bossWarn',{...cue(),duration:wind,beats:scanner?3:1});
       }

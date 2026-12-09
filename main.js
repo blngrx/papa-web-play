@@ -2,13 +2,13 @@ import {mountCampaignTitle} from './title-campaign.js?v=campaign-01';
 import {createStreetDepth} from './street-depth.js?v=campaign-01';
 import {createArcadeBoot,residentImageJob,fieldCritical} from './boot.js?v=arcade-boot-02';
 import {warmRobePalette} from './robe-palette.js?v=son-boss-01';
-import {mountMarketEncounter} from './market-encounter.js?v=market-01';
+import {mountMarketEncounter} from './market-encounter.js?v=market-framing-02';
 import {supermarket,grocery,marketThreat} from './market-view.js?v=market-01';
 import {mountTrainEncounter} from './train-encounter.js?v=arcade-boot-02';
 import {mountTrainEpilogue} from './train-epilogue.js?v=campaign-01';
 import {createTeaFlow} from './tea-flow.js?v=arcade-boot-02';
 import {createStreetAudio} from './street-audio.js?v=arcade-boot-02';
-import {createGame,CHINATOWN,SNOWY_DOCK,DOCK_STOMP_RADIUS,TEA_GARDEN,GARDEN_STEAM,GARDEN_SWEEP} from './gameplay.js?v=market-01';
+import {createGame,CHINATOWN,SNOWY_DOCK,DOCK_STOMP_RADIUS,TEA_GARDEN,GARDEN_STEAM,GARDEN_SWEEP} from './gameplay.js?v=market-framing-02';
 import {createInput} from './input.js?v=boot-click-01';
 import {createCutscene} from './cutscene.js?v=intro-ready-01';
 import {createIntroLoader} from './intro-loader.js?v=son-boss-01';
@@ -49,7 +49,7 @@ const clockArt=new Set(['market-produce','market-staples','market-tea','market-c
 const dockArt=new Set(['dock','toolbox',...['idle','rush-wind','rush-drive','stomp-land','stomp-recover','win'].map(p=>'brother-registered-'+p)]);
 const gardenArt=new Set(['garden','teapot','mum-win','mum-garden-idle',...['sweep','steam'].flatMap(a=>['wind','hit','recover'].map(p=>'mum-'+a+'-'+p))]);
 const image=(f)=>{const a=new Image();if(/^(gi-|son-stage-)/.test(f))a.fetchPriority='high';a.dataset.source='assets/'+f+'?v='+(f.startsWith('market-')?'market-01':(f.startsWith('sister-c2-')||f.startsWith('clock-c2-'))?'clock-corridor-01':f.startsWith('brother-registered-')?'snowy-dock-01':f.startsWith('mum-')?'tea-veranda-01':f.startsWith('son-stage-')?'campaign-01':'stage-05');if(fieldCritical(f.slice(0,-5))||clockArt.has(f.slice(0,-5))||dockArt.has(f.slice(0,-5))||gardenArt.has(f.slice(0,-5)))a.src=a.dataset.source;return a;};
-const frames=Object.fromEntries([...clockArt,'chinatown-panorama','chinatown-railway','train-glass-icon','street-home','street-clock','street-port','street-tea','street-stone','porch-v3','bench-v3','bridge-v3','terrace-v3','workshop','clocks','clock-c2-arena','garden','dock','dad-idle','dad-run','dad-jump','dad-punch','dad-power','dad-wave','dad-run0','dad-run1','dad-run2','dad-run3','dad-wind','dad-drink','dad-low-wind','dad-low-hit','dad-low-return','power-low-wind','power-low-hit','power-low-return','dad-high-wind','dad-high-hit','dad-high-return','power-high-wind','power-high-hit','power-high-return','son-idle','son-guard','son-win','son-idle-v4','son-guard-v4','son-win-v4','son-dash','son-vault','son-reel','son-idle-v5','son-guard-v5','son-win-v5','son-dash-v5','son-vault-v5','son-reel-v5','son-kf-guard','son-kf-kick','son-kf-palm','son-train-idle','son-train-guard','son-train-win','sister-idle','sister-win','sister-c2-dash-wind','sister-c2-dash','sister-c2-vault','sister-c2-recover','brother-idle','brother-win',...[...dockArt].filter(name=>name.startsWith('brother-registered-')),'mum-idle','mum-win',...[...gardenArt].filter(name=>/^mum-(?!win$)/.test(name)),'robot','flyer','toolbox','teapot','table','mug','sparrer-idle','sparrer-guard','sparrer-strike','sparrer-recover','sparrer-reel','sparrer-down','son-stage-idle','son-stage-guard','son-stage-leap','son-stage-kick','son-stage-recover','son-stage-surrender','son-stage-sweep','gi-dad-drink','gi-dad-high-hit','gi-dad-high-return','gi-dad-high-wind','gi-dad-idle','gi-dad-jump','gi-dad-low-hit','gi-dad-low-return','gi-dad-low-wind','gi-dad-power','gi-dad-punch','gi-dad-run','gi-dad-run0','gi-dad-run1','gi-dad-run2','gi-dad-run3','gi-dad-stand','gi-dad-walk0','gi-dad-walk1','gi-dad-walk2','gi-dad-walk3','gi-dad-wave','gi-dad-wind','gi-power-high-hit','gi-power-high-return','gi-power-high-wind','gi-power-low-hit','gi-power-low-return','gi-power-low-wind',...['b','c'].flatMap(variant=>['idle','guard','strike','recover','reel','down'].map(pose=>'sparrer-'+variant+'-'+pose))].map(n=>[n,image(n+'.webp')]));
+const frames=Object.fromEntries([...clockArt,'chinatown-panorama','chinatown-railway','train-glass-icon','street-home','street-clock','street-port','street-tea','street-stone','porch-v3','bench-v3','bridge-v3','terrace-v3','workshop','clocks','clock-c2-arena','garden','dock','dad-idle','dad-run','dad-jump','dad-punch','dad-power','dad-run0','dad-run1','dad-run2','dad-run3','dad-head-drink','dad-low-wind','dad-low-hit','dad-low-return','power-low-wind','power-low-hit','power-low-return','dad-high-wind','dad-high-hit','dad-high-return','power-high-wind','power-high-hit','power-high-return','son-idle','son-guard','son-win','son-idle-v4','son-guard-v4','son-win-v4','son-dash','son-vault','son-reel','son-idle-v5','son-guard-v5','son-win-v5','son-dash-v5','son-vault-v5','son-reel-v5','son-kf-guard','son-kf-kick','son-kf-palm','son-train-idle','son-train-guard','son-train-win','sister-idle','sister-win','sister-c2-dash-wind','sister-c2-dash','sister-c2-vault','sister-c2-recover','brother-idle','brother-win',...[...dockArt].filter(name=>name.startsWith('brother-registered-')),'mum-idle','mum-win',...[...gardenArt].filter(name=>/^mum-(?!win$)/.test(name)),'robot','flyer','toolbox','teapot','table','mug','sparrer-idle','sparrer-guard','sparrer-strike','sparrer-recover','sparrer-reel','sparrer-down','son-stage-idle','son-stage-guard','son-stage-leap','son-stage-kick','son-stage-recover','son-stage-surrender','son-stage-sweep','gi-dad-head-drink','gi-dad-high-hit','gi-dad-high-return','gi-dad-high-wind','gi-dad-idle','gi-dad-jump','gi-dad-low-hit','gi-dad-low-return','gi-dad-low-wind','gi-dad-power','gi-dad-punch','gi-dad-run','gi-dad-run0','gi-dad-run1','gi-dad-run2','gi-dad-run3','gi-dad-stand','gi-dad-walk0','gi-dad-walk1','gi-dad-walk2','gi-dad-walk3','gi-power-high-hit','gi-power-high-return','gi-power-high-wind','gi-power-low-hit','gi-power-low-return','gi-power-low-wind',...['b','c'].flatMap(variant=>['idle','guard','strike','recover','reel','down'].map(pose=>'sparrer-'+variant+'-'+pose))].map(n=>[n,image(n+'.webp')]));
 function ready(im){if(im&&!im.src&&im.dataset.source)im.src=im.dataset.source;return im?.complete&&im.naturalWidth;}
 function rect(x,y,w,h,fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h);}
 function poly(a,fill){ctx.beginPath();ctx.moveTo(a[0][0],a[0][1]);for(const pt of a.slice(1))ctx.lineTo(...pt);ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
@@ -458,12 +458,12 @@ function actor(a,kind,time){
  const inAir=kind==='dad'&&((a.grounded??a.onGround)===false);
  const run=Math.abs(vel)>35&&!inAir;
  let f=kind;const enemyBoss=kind==='son',bossId=enemyBoss?(a.kind||'son'):kind;
- if(kind==='dad')f=boosted?'dad-power':atk==='drink'&&ready(frames['dad-drink'])?'dad-drink':atk==='windup'&&ready(frames['dad-wind'])?'dad-wind':attacking&&!['windup','recovery'].includes(atk)?'dad-punch':inAir?'dad-jump':run?(ready(frames['dad-run0'])?'dad-run'+(a.walkPhase||0):'dad-run'):'dad-idle';
+ if(kind==='dad')f=boosted?'dad-power':atk==='drink'&&ready(frames['dad-head-drink'])?'dad-head-drink':atk==='windup'&&ready(frames['dad-high-wind'])?'dad-high-wind':attacking&&!['windup','recovery'].includes(atk)?'dad-punch':inAir?'dad-jump':run?(ready(frames['dad-run0'])?'dad-run'+(a.walkPhase||0):'dad-run'):'dad-idle';
  if(enemyBoss)f=a.defeated||a.surrendered||a.mode==='surrender'?bossId+'-win':bossId==='son'&&(a.mode==='windup'||atk==='recover'||attacking)?'son-guard':bossId+'-idle';
  if(kind==='dad'&&s.level>0&&inAir&&!attacking)f='dad-jump';
  if(enemyBoss&&bossId==='sister'&&s.level===1){
    const pose=a.mode==='windup'?(a.pattern==='market-toss'?'wind':'idle'):a.mode==='attack'?'action':['recover','stagger','surrender'].includes(a.mode)?'recover':'idle';
-   f='market-sister-'+pose;h=151;
+   f='market-sister-'+pose;
  }
 
  if(enemyBoss&&bossId==='brother'&&s.level===2){
@@ -505,7 +505,7 @@ function actor(a,kind,time){
 
  }
  let poseAnchor=null;
- if(s.level===0&&kind==='dad'&&a.attack&&a.attack.tip){
+ if(s.level<=1&&kind==='dad'&&a.attack&&a.attack.tip){
    const b=a.attack,part=a.pose==='windup'?'wind':a.pose==='strike'?'hit':'return';
    const candidate=(boosted?'power':'dad')+'-'+(b.low?'low':'high')+'-'+part;
    if(ready(frames[candidate]))f=candidate;
@@ -558,7 +558,7 @@ function actor(a,kind,time){
  const npcAnchor={'sister-c2-dash-wind':.53,'sister-c2-dash':.57,'sister-c2-vault':.52,'sister-c2-recover':.52,'son-stage-idle':.45,'son-stage-guard':.51,'son-stage-leap':.53,'son-stage-kick':.67,'son-stage-recover':.55,'son-stage-surrender':.51,'son-stage-sweep':.69, 'sparrer-idle':.49,'sparrer-guard':.60,'sparrer-strike':.53,'sparrer-recover':.52,'sparrer-reel':.61, 'sparrer-b-idle':.51,'sparrer-b-guard':.54,'sparrer-b-strike':.47,'sparrer-b-recover':.48,'sparrer-b-reel':.48, 'sparrer-c-idle':.54,'sparrer-c-guard':.53,'sparrer-c-strike':.55,'sparrer-c-recover':.47,'sparrer-c-reel':.50 };
  const poseShift=enemyBoss&&bossId!=='mum'&&(a.mode==='attack'||a.mode==='stagger')?(a.mode==='attack'?dir*.05:-dir*.088):0;
  const recoil=kind==='dad'&&a.attack?.phase==='recovery'?-.030*dir:0;
- const fixedActor=s.level===0&&a.attack?.tip&&a.attack?.phase==='strike';
+ const fixedActor=s.level<=1&&a.attack?.tip&&a.attack?.phase==='strike';
  if(!fixedActor||!strikePose(f,x,y,h,dir,a.attack.tip))
   sprite(kind==='dad'&&bossRobes()&&ready(frames['gi-'+f])?'gi-'+f:f,x,y+step*1.1,h,authoredFace,{sway:fixedActor?0:step*.038+poseShift+recoil,anchor:poseAnchor??npcAnchor[f]??(kind==='dad'&&f==='dad-punch'?.39:.5),spin:flip&&a.mode==='attack'&&!D&&flipT<.80?-roll*Math.PI*2:0});
  ctx.globalAlpha=1;
@@ -671,7 +671,7 @@ function render(time){
    ctx.globalAlpha=1;
   }else if(a.hp!==0&&!a.dead&&!a.defeated&&!a.dormant)actor(a,name,time);
  }
- if(s.level===0&&s.impact){
+ if(s.level<=1&&s.impact){
   const p=s.impact,t=clamp(p.ttl/(p.blocked?.11:.19),0,1),len=12+(1-t)*26;
   ctx.globalAlpha=t;
   for(let i=0;i<8;i++){const f=i*.7854;line([[p.x+Math.cos(f)*6,p.y+Math.sin(f)*6],[p.x+Math.cos(f)*len,p.y+Math.sin(f)*len]],p.blocked?'#b8e3ff':i%2?'#ff8b40':'#fff1bc',i%2?2:4);}

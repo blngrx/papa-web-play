@@ -6,7 +6,7 @@ const beats=[
  [9.7,12.1,'dad','Вот как. Ну, тогда держись.'],
  [12.1,14.2,'site','ДЕЛО № 02  ·  БИТВА ЗА ЧАЙ']
 ];
-const assets={plate:'market-tea',choose:'market-sister-select',offer:'market-sister-show',ready:'market-sister-wind',idle:'market-sister-idle',dad:'dad-idle',dadL:'dad-run0',dadR:'dad-run2',guard:'dad-wind'};
+const assets={plate:'market-tea',choose:'market-sister-select',offer:'market-sister-show',ready:'market-sister-wind',idle:'market-sister-idle',dad:'dad-idle',dadL:'dad-run0',dadR:'dad-run2',guard:'dad-high-wind'};
 const smooth=(a,b,t)=>{const u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u);};
 export function mountMarketEncounter(host,{onCue=()=>{}}={}){
  const section=document.createElement('section');
