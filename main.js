@@ -6,7 +6,7 @@ import {mountTrainEncounter} from './train-encounter.js?v=arcade-boot-02';
 import {mountTrainEpilogue} from './train-epilogue.js?v=campaign-01';
 import {createTeaFlow} from './tea-flow.js?v=arcade-boot-02';
 import {createStreetAudio} from './street-audio.js?v=arcade-boot-02';
-import {createGame,CHINATOWN,CLOCK_CORRIDOR,SNOWY_DOCK,DOCK_STOMP_RADIUS,TEA_GARDEN,GARDEN_STEAM,GARDEN_SWEEP} from './gameplay.js?v=tea-veranda-01';
+import {createGame,CHINATOWN,CLOCK_CORRIDOR,SNOWY_DOCK,DOCK_STOMP_RADIUS,TEA_GARDEN,GARDEN_STEAM,GARDEN_SWEEP} from './gameplay.js?v=chapter-checkpoint-01';
 import {createInput} from './input.js?v=boot-click-01';
 import {createCutscene} from './cutscene.js?v=intro-ready-01';
 import {createIntroLoader} from './intro-loader.js?v=son-boss-01';
@@ -14,6 +14,23 @@ const get=id=>document.getElementById(id);
 const c=get('screen'),ctx=c.getContext('2d',{alpha:false}),W=1280,H=720,G=625;
 const intro=createCutscene({entryWalk:true,onCue:cutsceneSound});
 const introLoader=createIntroLoader(document.getElementById('stage'),intro);
+const checkpointKey='tea-trial.chapter.v1';
+function savedChapter(){
+ try{const x=localStorage.getItem(checkpointKey);return /^[1-3]$/.test(x||'')?Number(x):0;}catch{return 0;}
+}
+function saveChapter(index){
+ try{
+  if(index===0)localStorage.removeItem(checkpointKey);
+  else if(Number.isInteger(index)&&index>savedChapter()&&index<=3)localStorage.setItem(checkpointKey,String(index));
+ }catch{}
+}
+const launchQuery=new URL(location.href);
+const requestedChapter=launchQuery.searchParams.get('chapter')==='2'?1:0;
+const startChapter=requestedChapter||savedChapter();
+function consumeChapterLink(){
+ if(!requestedChapter)return;
+ try{const url=new URL(location.href);url.searchParams.delete('chapter');history.replaceState(null,'',url);}catch{}
+}
 const D=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const streetDepth=createStreetDepth('assets/',()=>frames['chinatown-railway']);
 const heartsMask='M2 0H6V1H8V0H12V1H13V2H14V6H13V7H12V8H11V9H10V10H9V11H8V12H6V11H5V10H4V9H3V8H2V7H1V6H0V2H1V1H2Z';
@@ -83,7 +100,7 @@ const titleScreen=mountCampaignTitle(get('front'),{
 });
 const arcade=createArcadeBoot({
  panel:get('arcade-boot'),front:get('front'),startButton:get('play'),
- onReady(){get('level-card').style.backgroundImage='url('+frames['chinatown-railway'].src+')';raw.clear?.();raw.clearActionEdges?.();readyRobes();titleScreen.start();},
+ onReady(){if(startChapter)get('play').textContent='Продолжить · Глава '+(startChapter+1);get('level-card').style.backgroundImage='url('+frames['chinatown-railway'].src+')';raw.clear?.();raw.clearActionEdges?.();readyRobes();titleScreen.start();},
  jobs:[
   ...Array.from(document.querySelectorAll('link[data-arcade-css]')).map((link,i)=>({
    key:'style:'+i,label:'Оформление игры готово',
@@ -144,7 +161,7 @@ function cutsceneSound(key){
  const q=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();q.buffer=b;f.type='lowpass';f.frequency.value=hz;v.gain.value=vol;
  q.connect(f).connect(v).connect(ac.destination);q.start(t);
 }
-function event(type,detail){if(typeof type==='object'){detail=type;type=type.type;}if(type==='reset'){teaFlow.reset();encounterFlow.reset();bossWarning=null;if(active){clearTimeout(chapterCardTimer);loadingChapter=false;get('level-card').hidden=true;restoreLevelCard();}}
+function event(type,detail){if(typeof type==='object'){detail=type;type=type.type;}if(type==='reset'){if(active)saveChapter(0);teaFlow.reset();encounterFlow.reset();bossWarning=null;if(active){clearTimeout(chapterCardTimer);loadingChapter=false;get('level-card').hidden=true;restoreLevelCard();}}
  if(type==='bossEncounter'&&detail.level===0){encounterFlow.start();return;}
  if(type==='bossWarn'){
   bossWarning={left:Math.min(detail.laneStart??detail.x,detail.laneEnd??detail.x),right:Math.max(detail.laneStart??detail.x,detail.laneEnd??detail.x),x:detail.x,pattern:detail.pattern,end:now+(detail.duration??.75)};
@@ -710,7 +727,14 @@ function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioCon
 function start(){
  if(!arcade.ready||active||starting)return;
  starting=true;unlock();teaFlow.warm().catch(()=>{});encounterFlow.warm().catch(()=>{});readyRobes();raw.clear?.();
- const launchIntro=introLoader.open();get('front').hidden=true;titleScreen.stop();
+ get('front').hidden=true;titleScreen.stop();
+ if(startChapter){
+  consumeChapterLink();saveChapter(startChapter);
+  starting=false;active=true;get('hud').hidden=false;
+  raw.clearActionEdges?.();loop.resumeChapter(startChapter);
+  return;
+ }
+ const launchIntro=introLoader.open();
  const afterIntro=info=>{
   loadingChapter=true;get('level-card').hidden=false;
   setTimeout(()=>{
@@ -725,7 +749,9 @@ function start(){
 function statePhase(){return s.stage??s.mode??s.status??'playing';}
 function setModal(phase){
  const modal=get('modal');const next=phase==='intermission';const done=['complete','finished','victory','won','win'].includes(phase),down=['dead','lost','gameover','defeat','retry'].includes(phase),paused=['pause','paused'].includes(phase)||s.paused===true;
+ if(next)saveChapter(s.level+1);
  if(s.level===0&&(next||done)&&(teaFlow.playing||teaFlow.start()))return;
+ if(done&&s.level===3)saveChapter(0);
  modal.dataset.familyTea=String(done&&s.level===3);
  modal.hidden=!(next||done||down||paused);
  if(modal.hidden)return;

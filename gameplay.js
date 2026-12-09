@@ -120,6 +120,10 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     jumpEdge=punchEdge=startEdge=false;lastInput={};prng=0x5ff0971;s.campaignElapsed=0;
     loadLevel(0);emit('reset');
   }
+  function resumeChapter(index) {
+    if(!Number.isInteger(index)||index<1||index>=PLAYABLE_LEVEL_COUNT)return false;
+    jumpEdge=punchEdge=startEdge=false;loadLevel(index,true);return true;
+  }
   function nextLevel() {
     if(s.level===PLAYABLE_LEVEL_COUNT-1){reset();return;}
     jumpEdge=punchEdge=false;loadLevel(s.level+1,true);
@@ -700,5 +704,5 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     while(acc>=DT){acc-=DT;fixed(DT,lastInput);}
     return s;
   }
-  reset();return { state:s,update,reset,beginBossFight };
+  reset();return { state:s,update,reset,beginBossFight,resumeChapter };
 }
