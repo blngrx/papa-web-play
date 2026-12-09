@@ -2,11 +2,13 @@ import {mountCampaignTitle} from './title-campaign.js?v=campaign-01';
 import {createStreetDepth} from './street-depth.js?v=campaign-01';
 import {createArcadeBoot,residentImageJob,fieldCritical} from './boot.js?v=arcade-boot-02';
 import {warmRobePalette} from './robe-palette.js?v=son-boss-01';
+import {mountMarketEncounter} from './market-encounter.js?v=market-01';
+import {supermarket,grocery,marketThreat} from './market-view.js?v=market-01';
 import {mountTrainEncounter} from './train-encounter.js?v=arcade-boot-02';
 import {mountTrainEpilogue} from './train-epilogue.js?v=campaign-01';
 import {createTeaFlow} from './tea-flow.js?v=arcade-boot-02';
 import {createStreetAudio} from './street-audio.js?v=arcade-boot-02';
-import {createGame,CHINATOWN,CLOCK_CORRIDOR,SNOWY_DOCK,DOCK_STOMP_RADIUS,TEA_GARDEN,GARDEN_STEAM,GARDEN_SWEEP} from './gameplay.js?v=chapter-checkpoint-01';
+import {createGame,CHINATOWN,SNOWY_DOCK,DOCK_STOMP_RADIUS,TEA_GARDEN,GARDEN_STEAM,GARDEN_SWEEP} from './gameplay.js?v=market-01';
 import {createInput} from './input.js?v=boot-click-01';
 import {createCutscene} from './cutscene.js?v=intro-ready-01';
 import {createIntroLoader} from './intro-loader.js?v=son-boss-01';
@@ -43,11 +45,11 @@ function makeHeart(full){
  return svg;
 }
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
-const clockArt=new Set(['clocks','clock-c2-arena','flyer','sister-idle','sister-win','sister-c2-dash-wind','sister-c2-dash','sister-c2-vault','sister-c2-recover']);
+const clockArt=new Set(['market-produce','market-staples','market-tea','market-checkout','market-foe-oil','market-foe-cheese','market-foe-coffee','market-sister-idle','market-sister-wind','market-sister-action','market-sister-recover']);
 const dockArt=new Set(['dock','toolbox',...['idle','rush-wind','rush-drive','stomp-land','stomp-recover','win'].map(p=>'brother-registered-'+p)]);
 const gardenArt=new Set(['garden','teapot','mum-win','mum-garden-idle',...['sweep','steam'].flatMap(a=>['wind','hit','recover'].map(p=>'mum-'+a+'-'+p))]);
-const image=(f)=>{const a=new Image();if(/^(gi-|son-stage-)/.test(f))a.fetchPriority='high';a.dataset.source='assets/'+f+'?v='+((f.startsWith('sister-c2-')||f.startsWith('clock-c2-'))?'clock-corridor-01':f.startsWith('brother-registered-')?'snowy-dock-01':f.startsWith('mum-')?'tea-veranda-01':f.startsWith('son-stage-')?'campaign-01':'stage-05');if(fieldCritical(f.slice(0,-5))||clockArt.has(f.slice(0,-5))||dockArt.has(f.slice(0,-5))||gardenArt.has(f.slice(0,-5)))a.src=a.dataset.source;return a;};
-const frames=Object.fromEntries(['chinatown-panorama','chinatown-railway','train-glass-icon','street-home','street-clock','street-port','street-tea','street-stone','porch-v3','bench-v3','bridge-v3','terrace-v3','workshop','clocks','clock-c2-arena','garden','dock','dad-idle','dad-run','dad-jump','dad-punch','dad-power','dad-wave','dad-run0','dad-run1','dad-run2','dad-run3','dad-wind','dad-drink','dad-low-wind','dad-low-hit','dad-low-return','power-low-wind','power-low-hit','power-low-return','dad-high-wind','dad-high-hit','dad-high-return','power-high-wind','power-high-hit','power-high-return','son-idle','son-guard','son-win','son-idle-v4','son-guard-v4','son-win-v4','son-dash','son-vault','son-reel','son-idle-v5','son-guard-v5','son-win-v5','son-dash-v5','son-vault-v5','son-reel-v5','son-kf-guard','son-kf-kick','son-kf-palm','son-train-idle','son-train-guard','son-train-win','sister-idle','sister-win','sister-c2-dash-wind','sister-c2-dash','sister-c2-vault','sister-c2-recover','brother-idle','brother-win',...[...dockArt].filter(name=>name.startsWith('brother-registered-')),'mum-idle','mum-win',...[...gardenArt].filter(name=>/^mum-(?!win$)/.test(name)),'robot','flyer','toolbox','teapot','table','mug','sparrer-idle','sparrer-guard','sparrer-strike','sparrer-recover','sparrer-reel','sparrer-down','son-stage-idle','son-stage-guard','son-stage-leap','son-stage-kick','son-stage-recover','son-stage-surrender','son-stage-sweep','gi-dad-drink','gi-dad-high-hit','gi-dad-high-return','gi-dad-high-wind','gi-dad-idle','gi-dad-jump','gi-dad-low-hit','gi-dad-low-return','gi-dad-low-wind','gi-dad-power','gi-dad-punch','gi-dad-run','gi-dad-run0','gi-dad-run1','gi-dad-run2','gi-dad-run3','gi-dad-stand','gi-dad-walk0','gi-dad-walk1','gi-dad-walk2','gi-dad-walk3','gi-dad-wave','gi-dad-wind','gi-power-high-hit','gi-power-high-return','gi-power-high-wind','gi-power-low-hit','gi-power-low-return','gi-power-low-wind',...['b','c'].flatMap(variant=>['idle','guard','strike','recover','reel','down'].map(pose=>'sparrer-'+variant+'-'+pose))].map(n=>[n,image(n+'.webp')]));
+const image=(f)=>{const a=new Image();if(/^(gi-|son-stage-)/.test(f))a.fetchPriority='high';a.dataset.source='assets/'+f+'?v='+(f.startsWith('market-')?'market-01':(f.startsWith('sister-c2-')||f.startsWith('clock-c2-'))?'clock-corridor-01':f.startsWith('brother-registered-')?'snowy-dock-01':f.startsWith('mum-')?'tea-veranda-01':f.startsWith('son-stage-')?'campaign-01':'stage-05');if(fieldCritical(f.slice(0,-5))||clockArt.has(f.slice(0,-5))||dockArt.has(f.slice(0,-5))||gardenArt.has(f.slice(0,-5)))a.src=a.dataset.source;return a;};
+const frames=Object.fromEntries([...clockArt,'chinatown-panorama','chinatown-railway','train-glass-icon','street-home','street-clock','street-port','street-tea','street-stone','porch-v3','bench-v3','bridge-v3','terrace-v3','workshop','clocks','clock-c2-arena','garden','dock','dad-idle','dad-run','dad-jump','dad-punch','dad-power','dad-wave','dad-run0','dad-run1','dad-run2','dad-run3','dad-wind','dad-drink','dad-low-wind','dad-low-hit','dad-low-return','power-low-wind','power-low-hit','power-low-return','dad-high-wind','dad-high-hit','dad-high-return','power-high-wind','power-high-hit','power-high-return','son-idle','son-guard','son-win','son-idle-v4','son-guard-v4','son-win-v4','son-dash','son-vault','son-reel','son-idle-v5','son-guard-v5','son-win-v5','son-dash-v5','son-vault-v5','son-reel-v5','son-kf-guard','son-kf-kick','son-kf-palm','son-train-idle','son-train-guard','son-train-win','sister-idle','sister-win','sister-c2-dash-wind','sister-c2-dash','sister-c2-vault','sister-c2-recover','brother-idle','brother-win',...[...dockArt].filter(name=>name.startsWith('brother-registered-')),'mum-idle','mum-win',...[...gardenArt].filter(name=>/^mum-(?!win$)/.test(name)),'robot','flyer','toolbox','teapot','table','mug','sparrer-idle','sparrer-guard','sparrer-strike','sparrer-recover','sparrer-reel','sparrer-down','son-stage-idle','son-stage-guard','son-stage-leap','son-stage-kick','son-stage-recover','son-stage-surrender','son-stage-sweep','gi-dad-drink','gi-dad-high-hit','gi-dad-high-return','gi-dad-high-wind','gi-dad-idle','gi-dad-jump','gi-dad-low-hit','gi-dad-low-return','gi-dad-low-wind','gi-dad-power','gi-dad-punch','gi-dad-run','gi-dad-run0','gi-dad-run1','gi-dad-run2','gi-dad-run3','gi-dad-stand','gi-dad-walk0','gi-dad-walk1','gi-dad-walk2','gi-dad-walk3','gi-dad-wave','gi-dad-wind','gi-power-high-hit','gi-power-high-return','gi-power-high-wind','gi-power-low-hit','gi-power-low-return','gi-power-low-wind',...['b','c'].flatMap(variant=>['idle','guard','strike','recover','reel','down'].map(pose=>'sparrer-'+variant+'-'+pose))].map(n=>[n,image(n+'.webp')]));
 function ready(im){if(im&&!im.src&&im.dataset.source)im.src=im.dataset.source;return im?.complete&&im.naturalWidth;}
 function rect(x,y,w,h,fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h);}
 function poly(a,fill){ctx.beginPath();ctx.moveTo(a[0][0],a[0][1]);for(const pt of a.slice(1))ctx.lineTo(...pt);ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
@@ -79,6 +81,13 @@ function removeOverlays(){get('modal').hidden=true;get('toast').classList.remove
 const encounterFlow=createTeaFlow({
  host:get('stage'),extraReady:readyRobes,
  mount:()=>mountTrainEncounter(get('stage'),{onCue:sceneAudio}),
+ hideReplay:removeOverlays,
+ showReplay:()=>{loop.beginBossFight();c.focus({preventScroll:true});},
+ resetActions:()=>raw.clearActionEdges?.()
+});
+const marketFlow=createTeaFlow({
+ host:get('stage'),
+ mount:()=>mountMarketEncounter(get('stage'),{onCue:sceneAudio}),
  hideReplay:removeOverlays,
  showReplay:()=>{loop.beginBossFight();c.focus({preventScroll:true});},
  resetActions:()=>raw.clearActionEdges?.()
@@ -118,6 +127,7 @@ const arcade=createArcadeBoot({
   ...(!D?[{key:'depth',label:'Фон Чайна-тауна готов',load:opts=>streetDepth.preload(opts)}]:[]),
   {key:'intro',label:'Вступление готово',load:async({signal,manual})=>(await intro.prepare({signal,timeoutMs:40000,retry:manual})).ready},
   {key:'encounter',label:'Сцена с сыном готова',load:({manual})=>encounterFlow.warm(manual)},
+  {key:'market-encounter',label:'Сцена с сестрой готова',load:({manual})=>marketFlow.warm(manual)},
   {key:'epilogue',label:'Финальная сцена готова',load:({manual})=>teaFlow.warm(manual)},
   ...Object.entries(frames).filter(([name])=>fieldCritical(name)||clockArt.has(name)||dockArt.has(name)||gardenArt.has(name)).map(([key,im])=>residentImageJob(key,im)),
   ...Object.keys(audioManifest).map(name=>({key:'sound:'+name,label:'Звуки готовы',load:({signal,manual})=>recordings.preload(name,signal,manual)}))
@@ -131,9 +141,9 @@ const touchKeys = new Set();
 const raw = createInput(window);
 const objective=get('objective'),region=get('region'),pad=get('pad'),hearts=get('hearts');
 const familyLabels={son:'СЫН',sister:'СЕСТРА',brother:'БРАТ',mum:'МАМА'};
-const eventIntro={son:'Пап, твой стакан здесь. Я только чай налил!',sister:'Догони меня, если сможешь!',brother:'Термос у меня. Посмотрим, кто устоит на льду!',mum:'Место за столом есть. Но чай по моим правилам.'};
+const eventIntro={son:'Пап, твой стакан здесь. Я только чай налил!',sister:'Смотри в оба, пап!',brother:'Термос у меня. Посмотрим, кто устоит на льду!',mum:'Место за столом есть. Но чай по моим правилам.'};
 const eventWin={son:'Забирай, пап. Я уже заварил чай.',sister:'Ладно, ты быстрый. Чаю?',brother:'Твоя взяла. Термос на ящике.',mum:'Кружка, заварка, термос… Всё на месте. Зови всех к столу.'};
-const levelNames=['ЧАЙНАТАУН','ЧАСОВОЙ КОРИДОР','ЗИМНЯЯ ПРИСТАНЬ','ЧАЙНАЯ ВЕРАНДА'];
+const levelNames=['ЧАЙНАТАУН','СУПЕРМАРКЕТ','ЗИМНЯЯ ПРИСТАНЬ','ЧАЙНАЯ ВЕРАНДА'];
 const txt={
  jump:'',punch:'',hit:'',hurt:'',pickup:'',powerCharge:'ГОРЯЧИЙ ЧАЙ…',powerStart:'РЕЖИМ «ВСЁ ВКЛЮЧЕНО»',powerEnd:'',
  bossIntro:'СЫН: «ПАП, ГЛАВНОЕ — НЕ ПРОЛЕЙ ЧАЙ»',bossWarn:'',bossDefeat:'СЫН: «ЛАДНО, ТВОЯ ВЗЯЛА. ЧАЮ?»',finish:'',reset:'',pause:''
@@ -161,8 +171,9 @@ function cutsceneSound(key){
  const q=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();q.buffer=b;f.type='lowpass';f.frequency.value=hz;v.gain.value=vol;
  q.connect(f).connect(v).connect(ac.destination);q.start(t);
 }
-function event(type,detail){if(typeof type==='object'){detail=type;type=type.type;}if(type==='reset'){if(active)saveChapter(0);teaFlow.reset();encounterFlow.reset();bossWarning=null;if(active){clearTimeout(chapterCardTimer);loadingChapter=false;get('level-card').hidden=true;restoreLevelCard();}}
+function event(type,detail){if(typeof type==='object'){detail=type;type=type.type;}if(type==='reset'){if(active)saveChapter(0);teaFlow.reset();encounterFlow.reset();marketFlow.reset();bossWarning=null;if(active){clearTimeout(chapterCardTimer);loadingChapter=false;get('level-card').hidden=true;restoreLevelCard();}}
  if(type==='bossEncounter'&&detail.level===0){encounterFlow.start();return;}
+ if(type==='bossEncounter'&&detail.level===1){marketFlow.start();return;}
  if(type==='bossWarn'){
   bossWarning={left:Math.min(detail.laneStart??detail.x,detail.laneEnd??detail.x),right:Math.max(detail.laneStart??detail.x,detail.laneEnd??detail.x),x:detail.x,pattern:detail.pattern,end:now+(detail.duration??.75)};
   if(detail.level===0)recordings.cue('boss-stance');
@@ -171,7 +182,7 @@ function event(type,detail){if(typeof type==='object'){detail=type;type=type.typ
   else if(detail.level===3)recordings.cue(detail.pattern==='garden-steam'?'kettle':'foot-a',{volume:.55});
  }
  if(type==='bossAttack'){
-  if(detail.level===1){recordings.cue(detail.pattern==='vault'?'boss-launch':'boss-flip-swish',{volume:.71});}
+  if(detail.level===1){if(detail.pattern==='market-toss')recordings.cue('boss-flip-swish',{volume:.58});else if(detail.pattern==='market-cart')recordings.cue('chair',{volume:.61});}
   else if(detail.level===2)recordings.cue(detail.pattern==='dock-stomp'?'boss-launch':'boss-flip-swish',{volume:.78});
   else if(detail.level===3&&detail.pattern==='garden-sweep')recordings.cue('boss-flip-swish',{volume:.62});
   else if(detail.level===3)recordings.cue('boss-sweep-breath',{volume:.45});
@@ -185,11 +196,11 @@ function event(type,detail){if(typeof type==='object'){detail=type;type=type.typ
     if(detail?.pattern==='flying-kicks')recordings.cue((bossVoiceIndex++%2)?'boss-kiai-1-short':'boss-kiai-2',{rate:.94,volume:.77});
   }
  }
- if(type==='bossBeat'&&detail.level===1&&detail.pattern==='dash')recordings.cue('foot-a',{volume:.84});
+ if(type==='bossBeat'&&detail.level===1){if(detail.pattern==='market-scanner')recordings.cue('notice',{volume:detail.beat===3?.9:.45,rate:detail.beat===3?.8:1.25});else if(detail.pattern==='market-cart')recordings.cue('chair',{volume:.72});else if(detail.pattern==='market-tags')recordings.cue('boss-landing',{volume:.69});}
  if(type==='bossBeat'&&detail.level===0)recordings.cue(detail?.pattern==='low-sweep'?'boss-flip-swish':detail?.pattern==='aerial-flip'?'boss-landing':'boss-kick-'+Math.max(1,Math.min(3,Number(detail.beat)||1)));
  if(type==='bossBeat'&&detail.level===2){recordings.cue(detail.pattern==='dock-stomp'?'boss-landing':'foot-b',{volume:.86});if(detail.pattern==='dock-stomp')kick=D?0:9;}
  if(type==='bossBeat'&&detail.level===3)recordings.cue(detail.pattern==='garden-steam'?'boss-flip-swish':'foot-b',{volume:.58});
- if(type==='bossRecover'){bossWarning=null;if(detail.level===3&&detail.pattern==='garden-steam')recordings.cue('mug',{volume:.36});else if(detail.level<2&&detail?.pattern!=='aerial-flip')recordings.cue('boss-landing');}
+ if(type==='bossRecover'){bossWarning=null;if(detail.level===3&&detail.pattern==='garden-steam')recordings.cue('mug',{volume:.36});else if(detail.level===0&&detail?.pattern!=='aerial-flip')recordings.cue('boss-landing');}
  if(type==='bossDefeat')bossWarning=null;
  if(type==='campaignFinish'&&detail.level===3){get('toast').classList.remove('show');clearTimeout(timer);}
  if(type==='pickup'&&detail?.kind==='tea')toast(detail.healed?'ЧАЙ  +1 СЕРДЦЕ':'ЧАЙ  +1');
@@ -206,7 +217,7 @@ const continuationCard=level=>{
  get('stage').dataset.chapter=String(level+1);
  const card=get('level-card'),num=String(level+1).padStart(2,'0');
  const brief=[null,
-  ['ЧАЙ У СЕСТРЫ','Уровень два. Часовой коридор.','Игровое поле: Часовой коридор, отец ищет чай','clocks'],
+  ['ЧАЙ У СЕСТРЫ','Уровень два. Супермаркет.','Игровое поле: Супермаркет, отец ищет чай','market-tea'],
   ['ТЕРМОС У БРАТА','Уровень три. Зимняя пристань.','Игровое поле: Зимняя пристань, отец ищет термос','dock'],
   ['ЧАЙ ДЛЯ ВСЕХ','Уровень четыре. Чайная веранда.','Игровое поле: Чайная веранда, отец готовит чай для всей семьи','garden']
  ][level];
@@ -233,7 +244,7 @@ function drawPanels(cam,time){
  const theme=allThemes[active?s.level||0:0];
  const sections=special?[['street-home',0,1010],['street-clock',1010,2020],['street-port',2020,2980],['street-tea',2980,4235]]:[[theme[0],0,1450],[theme[1],1450,2600],[theme[2],2600,4200]];
  const panorama=special&&(ready(frames['chinatown-railway'])?frames['chinatown-railway']:frames['chinatown-panorama']);
- if(active&&s.level===1&&drawClockCorridor(cam,time)){}
+ if(active&&s.level===1){supermarket(ctx,cam,time,frames);return;}
  else if(active&&s.level===2&&drawSnowyDock(cam,time)){}
  else if(active&&s.level===3&&drawTeaGarden(cam,time)){}
  else if(active&&s.level===0&&streetDepth.draw(ctx,cam,W,G,{reduced:D})){}
@@ -261,21 +272,6 @@ function drawPanels(cam,time){
   const h=(i*173+.39*cam)%1320,k=(i*353)%570,px=(h+Math.sin(.61*time+i)*15)%1320,py=(k+time*(4+i%3))%590;
   rect(px,py,i%5===0?2:1,1,`rgba(255,215,155,${.23+.16*Math.sin(i+time*.9)})`);
  }
-}
-function drawClockCorridor(cam,time){
- const base=frames.clocks;if(!ready(base))return false;
- const arena=frames['clock-c2-arena'];
- ctx.save();ctx.imageSmoothingEnabled=false;
- ctx.drawImage(base,-cam-60,0,2540,G+5);
- if(ready(arena))ctx.drawImage(arena,2230-cam,0,2130,G+5);
- // Existing artwork dials are landscape anchors; a separate soft brass
- // guide glow announces the fight without obstructing the ground line.
- const x=CLOCK_CORRIDOR.bossX-cam,rad=ctx.createRadialGradient(x,300,30,x,300,390);
- rad.addColorStop(0,'#d7ad6544');rad.addColorStop(1,'#d7ad6500');rect(x-400,0,800,G,rad);
- if(!D)for(let i=0;i<11;i++){const y=108+(i*137)%390+Math.sin(time*.67+i)*9;
-   rect(((cam*.27+i*157)%1500)-72,y,2,2,i%3?'#dfb2675c':'#f1d08abb');
- }
- ctx.restore();return true;
 }
 function drawSnowyDock(cam,time){
  const plate=frames.dock;if(!ready(plate))return false;
@@ -466,11 +462,10 @@ function actor(a,kind,time){
  if(enemyBoss)f=a.defeated||a.surrendered||a.mode==='surrender'?bossId+'-win':bossId==='son'&&(a.mode==='windup'||atk==='recover'||attacking)?'son-guard':bossId+'-idle';
  if(kind==='dad'&&s.level>0&&inAir&&!attacking)f='dad-jump';
  if(enemyBoss&&bossId==='sister'&&s.level===1){
-   if(a.mode==='windup'){f=a.pattern==='vault'?'sister-c2-recover':'sister-c2-dash-wind';h=a.pattern==='vault'?126:125;}
-   else if(a.mode==='attack'){f=a.pattern==='vault'?'sister-c2-vault':'sister-c2-dash';h=a.pattern==='vault'?120:116;}
-   else if(['recover','stagger'].includes(a.mode)){f='sister-c2-recover';h=126;}
-   else if(a.mode==='approach'&&a.pose==='run'){f='sister-c2-dash-wind';h=126;}
+   const pose=a.mode==='windup'?(a.pattern==='market-toss'?'wind':'idle'):a.mode==='attack'?'action':['recover','stagger','surrender'].includes(a.mode)?'recover':'idle';
+   f='market-sister-'+pose;h=151;
  }
+
  if(enemyBoss&&bossId==='brother'&&s.level===2){
   const front=a.pattern==='dock-stomp';
   const pose=a.surrendered?'win':a.mode==='windup'?(front?'stomp-recover':'rush-wind'):
@@ -621,14 +616,14 @@ function render(time){
  const cam=s.cameraX||0;
  ctx.save();if(kick>0&&!D){ctx.translate(Math.sin(time*140)*kick,Math.cos(time*116)*kick*.3)}
  if(s.level===0)ctx.translate(0,-47);
- drawPanels(cam,time);ground(cam);
+ drawPanels(cam,time);if(s.level!==1)ground(cam);
  ctx.save();ctx.translate(-cam,0);
  for(const p of s.platforms??[])platform(p);
+ if(s.level===1)marketThreat(ctx,s.boss);
  if(s.level===2)drawDockThreat();
  if(s.level===3)drawGardenThreat();
- const clockLanding=s.level===1&&s.boss?.pattern==='vault'&&s.boss?.mode==='attack';
- if(s.level<2&&((bossWarning&&s.stage==='boss'&&bossWarning.end>=now&&s.boss?.mode==='windup')||(bossWarning&&clockLanding))){
-   const isFlip=bossWarning.pattern==='aerial-flip',isSweep=bossWarning.pattern==='low-sweep'||s.level===1&&bossWarning.pattern==='dash',isVault=s.level===1&&bossWarning.pattern==='vault';
+ if(s.level===0&&bossWarning&&s.stage==='boss'&&bossWarning.end>=now&&s.boss?.mode==='windup'){
+   const isFlip=bossWarning.pattern==='aerial-flip',isSweep=bossWarning.pattern==='low-sweep',isVault=false;
    const landing=s.boss.laneEnd;
    const x0=isFlip||isVault?landing-56:bossWarning.left-(s.level===1?47:0),x1=isFlip||isVault?landing+56:bossWarning.right+(s.level===1?47:0), k=clamp((bossWarning.end-now)*1.5,0,1);
    const grad=ctx.createLinearGradient(0,G-28,0,G+10);
@@ -666,6 +661,7 @@ function render(time){
  if(m.ready){ctx.font='900 22px ui-monospace,monospace';ctx.textAlign='center';rect(m.x-68,y-108,136,36,'#173846f2');rect(m.x-68,y-108,136,2,'#fcc267');ctx.fillStyle='#ffebb9';ctx.fillText('J  ВЫПИТЬ',m.x,y-83);}
  }
  for(const a of s.foes??[]){
+  if(a.kind==='grocery'){if(!a.dead&&!a.dormant)grocery(ctx,a,time,frames);continue;}
   const name={clock:'flyer',toolbox:'toolbox',teapot:'teapot',kettle:'robot',sparrer:'sparrer'}[a.kind]||'robot';
   if(s.level===0&&a.dead&&a.ttl>0.48){
    const tum=(.75-a.ttl)*7*(a.vx>0?1:-1);
@@ -707,6 +703,7 @@ function render(time){
  }
  
  for(const a of s.hazards??[]){
+  if(a.kind==='market-product'){grocery(ctx,a,time,frames,true);continue;}
   if(a.kind==='shockwave'){poly([[a.x-a.w/2,a.y],[a.x-a.w*.27,a.y-a.h*.72],[a.x,a.y-a.h],[a.x+a.w*.35,a.y-a.h*.55],[a.x+a.w/2,a.y]],'#85e1f3a5');line([[a.x-a.w*.46,a.y-4],[a.x,a.y-a.h*.65],[a.x+a.w*.46,a.y-5]],'#dceff5',2);}
   else{
    const t=clamp(a.ttl/GARDEN_STEAM.life,0,1),y=a.y-a.h*.52;
@@ -768,11 +765,11 @@ function updateHUD(q){
  const pwr=pp.power||pp.powerTime||s.powerTime||0;
  objective.textContent=done?'Твой стакан на столе →':s.stage==='boss'?(s.boss?.mode==='recover'?'СЕЙЧАС: УДАР J / ЛКМ':s.boss?.pattern==='low-sweep'&&['windup','attack'].includes(s.boss.mode)?'ПРЫЖОК: ПРОБЕЛ':'УЙДИ С ЛИНИИ АТАКИ'):(pp.x||0)>CHINATOWN.gateX?'ЧАЙНАЯ ВПЕРЕДИ →':pwr||m?.collected||m?.taken?'Дойди до встречи →':'Найди стакан →';
  if(s.level===1){
-  const b=s.boss,p=pp;
-  objective.textContent=done?'ЧАЙ НА СТОЛЕ →':s.stage==='boss'?
-    (['recover','stagger'].includes(b.mode)?'СЕЙЧАС: УДАР J / ЛКМ':b.mode==='windup'||b.mode==='attack'?
-    (b.pattern==='dash'?'ПЕРЕПРЫГНИ РЫВОК':'ВЫЙДИ ИЗ КРУГА'):'СЛЕДИ ЗА СЕСТРОЙ'):
-    (p.x>2180?'СЕСТРА В МАСТЕРСКОЙ →':p.x>650?'ПРОБЕЛ: ПРЫЖОК ЧЕРЕЗ ПРОВАЛ':'НАЙДИ СЕСТРУ →');
+  const b=s.boss;
+  const hints={'market-toss':'ОТОЙДИ ОТ МЕТКИ','market-cart':'УЙДИ С ПУТИ ТЕЛЕЖКИ','market-scanner':'ОТОЙДИ ОТ КАССЫ','market-tags':'ВСТАНЬ МЕЖДУ МЕТКАМИ'};
+  objective.textContent=done?'ЧАЙ У КАССЫ →':s.stage==='boss'?
+    (['recover','stagger'].includes(b.mode)?'СЕЙЧАС: УДАР J / ЛКМ':['windup','attack'].includes(b.mode)?hints[b.pattern]??'УКЛОНИСЬ':'СЛЕДИ ЗА СЕСТРОЙ'):
+    (pp.x>2200?'ЧАЙНЫЙ ОТДЕЛ →':'НАЙДИ СЕСТРУ →');
  }
  if(s.level===2){
   const b=s.boss;
@@ -797,7 +794,7 @@ function updateHUD(q){
  }
  const hp=pp.hp??pp.health??5,max=pp.maxHp??pp.maxHealth??5,key=hp+'-'+max;
  if(hearts.dataset.key!==key){hearts.dataset.key=key;hearts.replaceChildren(...Array.from({length:Math.min(8,max)},(_,i)=>makeHeart(i<hp)));hearts.setAttribute('aria-label','Здоровье: '+hp+' из '+max);}
- const counters=get('snack-count'),snacks=s.snacks??{tea:0,bun:0};const labels=s.level===0?'ЧАЙ '+snacks.tea+' · БАО '+snacks.bun:'ЗАПЧАСТИ '+s.batteries;if(counters.textContent!==labels)counters.textContent=labels;
+ const counters=get('snack-count'),snacks=s.snacks??{tea:0,bun:0};const labels=s.level===0?'ЧАЙ '+snacks.tea+' · БАО '+snacks.bun:s.level===1?'ЧЕКИ '+s.batteries:'ЗАПЧАСТИ '+s.batteries;if(counters.textContent!==labels)counters.textContent=labels;
  get('charge').hidden=!pwr;get('charge-bar').style.width=100*clamp(pwr/12,0,1)+'%';
  const st=statePhase()+'|'+s.paused+'|'+s.level;if(phase!==st){phase=st;setModal(statePhase());}
 }
@@ -808,7 +805,7 @@ function frame(timestamp){
  const q=raw.sample();if(viaUI){q.startPressed=true;viaUI=false;}
  if(arcade.ready&&!active&&!starting&&(q.startPressed||q.jumpPressed)){start();q.startPressed=false;q.jumpPressed=false;q.jump=false;}
  if(starting&&q.startPressed){if(!loadingChapter)intro.skip();q.startPressed=false;}
- if(loadingChapter){q.startPressed=false;}else if(encounterFlow.playing){if(q.startPressed)encounterFlow.skip();}else if(teaFlow.playing){if(q.startPressed)teaFlow.skip();}else if(active)loop.update(dt,q);recordings.ambience(active&&!s.paused&&!s.finished&&s.stage!=='encounter');updateHUD(q);render(now);requestAnimationFrame(frame);
+ if(loadingChapter){q.startPressed=false;}else if(encounterFlow.playing){if(q.startPressed)encounterFlow.skip();}else if(marketFlow.playing){if(q.startPressed)marketFlow.skip();}else if(teaFlow.playing){if(q.startPressed)teaFlow.skip();}else if(active)loop.update(dt,q);recordings.ambience(active&&!s.paused&&!s.finished&&s.stage!=='encounter');updateHUD(q);render(now);requestAnimationFrame(frame);
 }
 function enterFullscreen(){
  const surface=document.querySelector('.game-shell');
@@ -818,7 +815,7 @@ function enterFullscreen(){
 }
 // Left click fires one punch only over the playable canvas, not UI overlays.
 c.addEventListener('pointerdown', e=>{
- if(e.pointerType!=='mouse'||e.button!==0||!active||starting||loadingChapter||s.paused||s.finished||encounterFlow.playing||teaFlow.playing||!get('modal').hidden)return;
+ if(e.pointerType!=='mouse'||e.button!==0||!active||starting||loadingChapter||s.paused||s.finished||encounterFlow.playing||marketFlow.playing||teaFlow.playing||!get('modal').hidden)return;
  e.preventDefault();c.focus({preventScroll:true});raw.punchOnce();
 });
 get('play').addEventListener('click',()=>{if(!arcade.ready)return;enterFullscreen();start();});

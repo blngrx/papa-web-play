@@ -1,6 +1,8 @@
 export const VIEW_W = 1280, VIEW_H = 720, LEVEL_W = 5600;
 export const CHINATOWN = Object.freeze({width:LEVEL_W,encounterX:4570,bossX:5040,arenaLeft:4540,arenaRight:5210,gateX:4510,exitX:5275,finishX:5340,teaX:5390});
-export const CLOCK_CORRIDOR=Object.freeze({width:4240,encounterX:3150,bossX:3530,arenaLeft:3090,arenaRight:3860,gateX:3120,exitX:3935,finishX:4000,teaX:4050});
+export const SUPERMARKET=Object.freeze({width:4240,encounterX:3150,bossX:3530,arenaLeft:3090,arenaRight:3860,gateX:3120,exitX:3935,finishX:4000,teaX:4050});
+export const CLOCK_CORRIDOR=SUPERMARKET; // Old map import remains valid during the visual migration.
+export const MARKET_CART=Object.freeze({w:116,h:69});
 export const SNOWY_DOCK=Object.freeze({width:4210,encounterX:3140,bossX:3530,arenaLeft:3050,arenaRight:3860,gateX:3110,exitX:3935,finishX:3990,teaX:4035});
 export const DOCK_STOMP_RADIUS=168;
 export const TEA_GARDEN=Object.freeze({width:4130,encounterX:3075,bossX:3490,arenaLeft:3035,arenaRight:3800,gateX:3050,exitX:3935,finishX:3900,teaX:4020});
@@ -19,10 +21,10 @@ const LEVELS = [
     waves:[{start:422,gate:1080},{start:1210,gate:1940},{start:2220,gate:2910},{start:3090,gate:3650},{start:3880,gate:4500}],
     mug:[2055,572], speed:56, text:'“I was keeping your mug safe, Dad.”', safe:[],
     markers:[{x:395,y:480,key:'punch'},{x:2055,y:478,key:'mug'},{x:4520,y:486,key:'boss'}] },
-  { id:'clocks', boss:'sister', enemy:'clock', title:'The Clock Corridor', hp:5, pace:1.04, map:CLOCK_CORRIDOR,
-    pits:[[925,1115],[2145,2340]], enemies:[485,798,1305,1700,2510,2720],
-    ledges:[[315,532,220],[615,467,215],[945,519,152],[1180,504,220],[1465,444,212],[1793,489,228],[2161,520,162],[2450,477,230]],
-    mug:[2465,437], speed:93, text:'“I’m timing you, Dad!”', safe:[1150,2380,2910] },
+  { id:'market', boss:'sister', enemy:'grocery', title:'Supermarket', hp:7, pace:1, map:SUPERMARKET,
+    pits:[], ledges:[], enemies:[515,894,1330,1770,2150,2480,2770],
+    rivals:['oil','cheese','coffee','oil','coffee','cheese','oil'],
+    mug:[2570,561], speed:67, text:'«Не по акции!»', safe:[1040,1950,2900] },
   { id:'dock', boss:'brother', enemy:'toolbox', title:'The Snowy Dock', hp:6, pace:1, map:SNOWY_DOCK,
     pits:[], enemies:[540,1050,1560,2040,2460,2780],
     ledges:[[710,515,263],[1215,486,215],[1800,520,265],[2312,515,199],[2715,522,230]],
@@ -53,6 +55,15 @@ const workshopBeats = [
  {x:3880,id:'night-market',objective:'The night market leads to the tea house.'},
  {x:4500,id:'arena',objective:'The tea house is just ahead.'},
 ];
+const marketRouteHints=[
+ 'Через магазин к чайному отделу. J или клик — удар.',
+ 'Обойди или разбей дорогие продукты.',
+ 'Чайный отдел дальше по проходу.',
+ 'Сестра у полки с чаем.',
+ 'Избегай опасных зон. Бей, пока сестра переводит дух.',
+ 'Забери чай.',
+ 'Чай найден. Дальше — следующий уровень.',
+];
 const stageNames=['route','route','route','route','boss','surrender','intermission'];
 function levelPlatforms(level){
  const floor=[];
@@ -81,7 +92,7 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
   function announce(text, kind='info', duration=2.2) {s.feedback={text,kind,ttl:duration,total:duration};}
   function stage(n) {
     if(n===s.chapter)return;
-    s.chapter=n; s.stage=stageNames[n]; s.objective=s.level===0&&n<4?(workshopBeats.find(beat=>beat.id===s.beat)?.objective??routeHints[n]):routeHints[n];
+    s.chapter=n; s.stage=stageNames[n]; s.objective=s.level===0&&n<4?(workshopBeats.find(beat=>beat.id===s.beat)?.objective??routeHints[n]):(s.level===1?marketRouteHints[n]:routeHints[n]);
     emit('chapter',{chapter:n,objective:s.objective});
   }
   function freshPlayer(x=170) {
@@ -104,16 +115,16 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     s.tea.x=map.teaX;s.gate.x=map.gateX;s.exit.x=map.exitX;
     s.streetWaves=null;
     s.level=index;s.levelId=l.id;s.levelTitle=l.title;s.routeMarkers=(l.markers??[]).map(o=>({...o}));s.beat=index===0?'learn':'';s.player=freshPlayer();s.platforms=levelPlatforms(l);
-    s.foes=l.enemies.map((x,i)=>({kind:l.enemy,x,id:i,home:x,rest:i%2?70:55,hp:l.enemy==='toolbox'||(index===0&&[4,8].includes(i))?2:1,pace:l.speed,variant:l.rivals?.[i]??'a',
+    s.foes=l.enemies.map((x,i)=>({kind:l.enemy,x,id:i,home:x,rest:i%2?70:55,hp:l.enemy==='toolbox'||l.rivals?.[i]==='coffee'||(index===0&&[4,8].includes(i))?2:1,pace:l.speed,variant:l.rivals?.[i]??'a',
       wave:l.waves?l.waves.findIndex(w=>x>=w.start&&x<w.gate):null,active:true,dormant:false,
-      y:FLOOR,w:l.enemy==='toolbox'?84:67,h:l.enemy==='sparrer'?({a:145,b:151,c:157}[l.rivals?.[i]]??145):l.enemy==='toolbox'?77:72,vx:0,vy:0,alive:true,dead:false,
+      y:FLOOR,w:l.enemy==='toolbox'?84:67,h:l.enemy==='sparrer'?({a:145,b:151,c:157}[l.rivals?.[i]]??145):l.enemy==='toolbox'?77:l.enemy==='grocery'?({oil:115,cheese:82,coffee:106}[l.rivals?.[i]]??100):72,vx:0,vy:0,alive:true,dead:false,
       face:i%2?1:-1,facing:i%2?1:-1,stun:0,flash:0,phase:i*.7,telegraph:0,mode:'patrol',sparTimer:0}));
     s.snacks={tea:0,bun:0};s.pickups=levelBatteries(l).map((o,i)=>({...o,id:i,kind:'battery',taken:false,w:21,h:32}));
-    s.mug={x:l.mug[0],y:l.mug[1],w:58,h:58,taken:false,kind:'mug',manual:index===0,ready:false};
+    s.mug={x:l.mug[0],y:l.mug[1],w:58,h:58,taken:false,kind:'mug',manual:index<=1,ready:false};
     s.boss=freshBoss();s.particles=[];s.hazards=[];s.cameraX=0;s.elapsed=0;s.realTime=0;
     s.started=keepStarted;s.paused=false;s.finished=false;s.hitstop=0;s.shake=0;s.pulse=0;s.impact=null;s.feedback=null;s.batteries=0;
     s.checkpoints=[];s.mugRecovered=false;s.bossEncounterPending=false;s.bossEncounterPlayed=false;s.tea.visible=false;s.exit.active=false;s.gate.active=false;s.deaths=0;
-    s.chapter=0;s.stage=stageNames[0];s.objective=index===0?workshopBeats[0].objective:routeHints[0];
+    s.chapter=0;s.stage=stageNames[0];s.objective=index===0?workshopBeats[0].objective:index===1?marketRouteHints[0]:routeHints[0];
     emit('levelStart',{title:l.title,enemy:l.enemy,boss:l.boss});
   }
   function reset() {
@@ -211,7 +222,7 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     m.ready=!m.taken&&Math.abs(p.x-m.x)<p.w*.5+36&&m.y>=p.y-p.h-24&&m.y<=p.y+15;
     if(m.ready&&(!m.manual||pickupIntent)){
       m.taken=true;m.ready=false;p.charge=.48;p.vx=0;p.flash=.4;p.attack=null;p.punchBuffer=0;
-      announce('It’s a mug. It’s a clock. It lights up.', 'power',2.4);
+      announce(s.level===1?'Сделаем перерыв на чай.':'It’s a mug. It’s a clock. It lights up.', 'power',2.4);
       emit('powerCharge',{x:m.x,y:m.y});burst(m.x,m.y,23,'power');
     }
   }
@@ -337,6 +348,26 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
       }
     }
   }
+  function grocery(e,p,dt) {
+    const wind={oil:.57,cheese:.47,coffee:.68}[e.variant],rush={oil:276,cheese:339,coffee:247}[e.variant];
+    e.sparTimer=Math.max(0,e.sparTimer-dt);
+    if(e.mode==='charge'){
+      e.vx=0;e.telegraph=1-e.sparTimer/wind;
+      if(!e.sparTimer){e.mode='rush';e.sparTimer=.40;e.telegraph=0;emit('enemyRush',{x:e.x,y:e.y,kind:e.kind});}
+    }else if(e.mode==='rush'){
+      e.vx=e.facing*rush;
+      if(!e.sparTimer){e.mode='recover';e.sparTimer=.89;e.vx=0;}
+    }else if(e.mode==='recover'){
+      e.vx=0;
+      if(!e.sparTimer)e.mode='patrol';
+    }else if(e.grounded&&Math.abs(p.x-e.x)<182&&Math.abs(p.y-e.y)<106&&Math.abs(e.x-e.home)<156){
+      face(e,sign(p.x-e.x,e.facing));e.mode='charge';e.sparTimer=wind;e.vx=0;
+      emit('enemyWarn',{x:e.x,y:e.y,kind:e.kind,windup:wind});
+    }else{
+      if(Math.abs(e.x-e.home)>=e.rest&&sign(e.x-e.home)===e.facing)face(e,-e.facing);
+      e.vx=e.facing*e.pace;
+    }
+  }
   function gadgets(dt) {
     const p=s.player;
     for(const e of s.foes){
@@ -347,6 +378,7 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
       }
       e.phase+=dt;e.stun=Math.max(0,e.stun-dt);e.flash=Math.max(0,e.flash-dt);
       if(e.stun<=0&&e.kind==='sparrer')sparrer(e,p,dt);
+      else if(e.stun<=0&&e.kind==='grocery')grocery(e,p,dt);
       else if(e.stun<=0){
         if(Math.abs(e.x-e.home)>=e.rest&&sign(e.x-e.home)===e.facing)face(e,-e.facing);
         e.mode='patrol';e.vx=e.facing*e.pace;
@@ -370,7 +402,7 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
         if(e.x>end-e.w*.5-10){e.x=end-e.w*.5-10;e.vx=0;}
         if(e.x<e.home-195){e.x=e.home-195;e.vx=0;}
       }
-      if(e.stun<=0&&(e.kind!=='sparrer'||e.mode==='rush')&&overlaps(p,e,-11,-5))hurt(e.x,e.kind);
+      if(e.stun<=0&&(e.kind!=='sparrer'&&e.kind!=='grocery'||e.mode==='rush')&&overlaps(p,e,-11,-5))hurt(e.x,e.kind);
     }
   }
   function hitTargets() {
@@ -389,7 +421,7 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     };
     for(const e of s.foes) if(!e.dormant&&!e.dead&&e.stun<=0&&!a.targets.has(e.id)&&hits(e)){
       a.targets.add(e.id);e.hp-=a.boosted?2:1;e.flash=.22;e.stun=.3;
-      if(e.kind==='sparrer'){e.mode='recover';e.sparTimer=.54;e.telegraph=0;}
+      if(e.kind==='sparrer'||e.kind==='grocery'){e.mode='recover';e.sparTimer=.54;e.telegraph=0;}
       e.vx=p.facing*(a.boosted?635:355);e.vy=a.boosted?-395:-265;
       if(e.hp<=0){
         e.dead=true;e.alive=false;e.ttl=.75;e.mode='broken';
@@ -399,6 +431,10 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
           const item={id:'spar-'+e.id,foeId:e.id,kind,x,y,w:34,h:30,taken:false,readyAt:s.elapsed+.24};
           s.pickups.push(item);emit('lootDrop',{kind,x,y,foeId:e.id});
           announce('Good spar! Take a refreshment.', 'hit',.85);
+        }else if(e.kind==='grocery'){
+          const kind=e.id%2===0?'tea':'bun',x=clamp(e.x,16,map.encounterX-24),y=FLOOR-26;
+          s.pickups.push({id:'grocery-'+e.id,foeId:e.id,kind,x,y,w:34,h:30,taken:false,readyAt:s.elapsed+.24});
+          emit('lootDrop',{kind,x,y,foeId:e.id});announce('Цена сбита!', 'hit',.85);
         }else announce('Warranty expired.', 'hit',.85);
       }
       s.hitstop=a.boosted?.095:.068;s.shake=a.boosted?.24:.12;
@@ -409,7 +445,7 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     const b=s.boss;
     if(!b.active||b.surrendered||a.targets.has('boss')||b.flash>0||!hits(b))return;
     a.targets.add('boss');
-    if(!['recover','stagger'].includes(b.mode)||b.openingHits>=2){
+    if(!['recover','stagger'].includes(b.mode)||b.openingHits>=(b.kind==='sister'&&b.phase<3?1:2)){
       const impact=s.level===0?impactAt(p,a,b,true):null;
       s.hitstop=.033;burst(impact?.x??b.x,impact?.y??b.y-92,8,'block',p.facing);emit('block',{x:b.x,y:b.y-85,impact});return;
     }
@@ -497,12 +533,16 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     if(!b.active||b.surrendered)return;
     for(const h of s.hazards){
       h.x+=h.vx*dt;h.ttl-=dt;
+      if(h.kind==='market-product'){
+        h.y+=h.vy*dt;h.vy+=h.gravity*dt;
+        if(h.y>=FLOOR){h.ttl=0;burst(h.x,FLOOR-2,7,'dust');continue;}
+      }
       if(overlaps(p,h,-3,-5)){h.ttl=0;if(b.kind==='mum')b.hitThis=true;hurt(h.x,h.kind);}
     }
-    s.hazards=s.hazards.filter(h=>h.ttl>0&&h.x>(s.level===3?map.arenaLeft-200:map.gateX)&&h.x<map.exitX+20);
+    s.hazards=s.hazards.filter(h=>h.ttl>0&&h.x>(s.level===3?map.arenaLeft-200:s.level===1?map.arenaLeft-330:map.gateX)&&h.x<map.exitX+20);
     b.flash=Math.max(0,b.flash-dt);b.timer-=dt;
     if(b.kind==='son'){sonBoss(dt,p,b);return;}
-    if(b.kind==='sister'){clockBoss(dt,p,b);return;}
+    if(b.kind==='sister'){marketBoss(dt,p,b);return;}
     if(b.kind==='brother'){dockBoss(dt,p,b);return;}
     if(b.kind==='mum')gardenBoss(dt,p,b);
   }
@@ -553,32 +593,83 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
       b.phase++;b.mode='approach';b.pose='idle';b.timer=.32;
     }
   }
-  function clockBoss(dt,p,b) {
-    const vault=b.phase%2===1, duration=vault?.65:.40, wind=vault?.94:.75;
-    const say=()=>({x:b.x,y:b.y,boss:b.kind,pattern:b.pattern,laneStart:b.laneStart,laneEnd:b.laneEnd});
+  function marketBoss(dt,p,b) {
+    const patterns=['market-toss','market-cart','market-scanner','market-tags'];
+    const pattern=patterns[b.phase%patterns.length],toss=pattern===patterns[0],cart=pattern===patterns[1],scanner=pattern===patterns[2],tags=pattern===patterns[3];
+    const distance=Math.abs(p.x-b.x),reach=toss?274:cart?218:scanner?134:255;
+    const wind=toss?.72:cart?.90:scanner?1.06:.93, duration=toss?.69:cart?.66:scanner?.41:.52;
+    const cue=()=>({x:b.x,y:b.y,boss:b.kind,pattern:b.pattern,laneStart:b.laneStart,laneEnd:b.laneEnd,zones:b.marketZones,facing:b.facing});
     if(b.mode==='intro'){
       b.pose='idle';face(b,sign(p.x-b.x,b.facing));
-      if(b.timer<=0){b.mode='approach';b.timer=.40;}
+      if(b.timer<=0){b.mode='approach';b.timer=.36;}
     }else if(b.mode==='approach'){
       b.pose='run';face(b,sign(p.x-b.x,b.facing));
-      const distance=Math.abs(p.x-b.x);
-      if(distance>142){b.x=clamp(b.x+b.facing*Math.min(292*dt,Math.max(0,distance-133)),map.arenaLeft,map.arenaRight);}
-      if(distance<=142||(distance<205&&b.timer<=0)){
-        b.mode='windup';b.pose=vault?'vault-windup':'dash-windup';b.timer=wind;b.pattern=vault?'vault':'dash';b.startX=b.x;
-        b.laneStart=b.x;b.laneEnd=clamp(vault?p.x:b.x+b.facing*242,map.arenaLeft,map.arenaRight);
-        emit('bossWarn',{...say(),duration:wind});
+      if(distance>reach){
+        b.x=clamp(b.x+b.facing*Math.min(248*dt,Math.max(0,distance-reach+9)),map.arenaLeft,map.arenaRight);
+      }
+      if(distance<=reach||(b.timer<=-.55&&(b.x===map.arenaRight||b.x===map.arenaLeft)&&distance<=reach+115)){
+        b.mode='windup';b.pose='windup';b.pattern=pattern;b.timer=wind;b.windDuration=wind;b.attackDuration=duration;
+        b.hitThis=false;b.lastBeat=0;b.marketZones=[];b.marketCartX=null;
+        if(toss){
+          // The marked landing spot is committed before the throw.
+          b.laneStart=b.x+b.facing*42;b.laneEnd=clamp(p.x,2700,map.width-50);
+        }else if(cart){
+          b.laneStart=b.x+b.facing*54;
+          b.laneEnd=clamp(b.x+b.facing*360,2730,map.width-69);
+          b.marketCartX=b.laneStart;
+        }else if(scanner){
+          b.laneStart=b.x-128;b.laneEnd=b.x+128;
+        }else{
+          const target=clamp(p.x,2760,map.width-170);
+          b.laneStart=target-36;b.laneEnd=target+36;
+          b.marketZones=[-180,0,180].map(d=>({x:target+d,w:74})).filter(z=>z.x>=2650&&z.x<=map.width-55);
+        }
+        emit('bossWarn',{...cue(),duration:wind,beats:scanner?3:1});
       }
     }else if(b.mode==='windup'){
-      if(b.timer<=0){b.mode='attack';b.timer=duration;b.hitThis=false;b.lastBeat=-1;b.pose=vault?'jump':'strike';emit('bossAttack',{...say(),duration});}
+      if(scanner){
+        const beat=b.timer<=.38?2:b.timer<=.73?1:0;
+        if(beat>b.lastBeat){b.lastBeat=beat;emit('bossBeat',{...cue(),beat,beats:3});}
+      }
+      if(b.timer<=0){
+        b.mode='attack';b.timer=duration;b.pose='strike';
+        emit('bossAttack',{...cue(),duration,beats:scanner?3:1});
+      }
     }else if(b.mode==='attack'){
-      const t=clamp(1-b.timer/duration,0,1);
-      const q=vault?Math.min(1,t/.83):t;
-      b.x=lerp(b.startX,b.laneEnd,q);b.y=FLOOR-(vault?Math.sin(Math.PI*q)*150:0);
-      if(t>=(vault?.83:.16)&&b.lastBeat===-1){b.lastBeat=1;emit('bossBeat',{...say(),beat:1,beats:1});}
-      const hitbox=vault?{x:b.laneEnd,y:FLOOR,w:112,h:75}:{x:b.x,y:FLOOR,w:94,h:81};
-      if(!b.hitThis&&t>=(vault?.83:.16)&&overlaps(p,hitbox,0,-6)){b.hitThis=true;hurt(b.x,b.pattern);}
-      if(b.timer<=0){b.mode='recover';b.pose='recover';b.openingHits=0;b.y=FLOOR;b.timer=vault?1.57:1.45;emit('bossRecover',{...say(),duration:b.timer});}
-    }else if((b.mode==='recover'||b.mode==='stagger')&&b.timer<=0){b.phase++;b.mode='approach';b.pose='idle';b.timer=.32;}
+      const u=clamp(1-b.timer/duration,0,1);
+      const strike=(x,hitbox)=>{
+        if(!b.hitThis&&overlaps(p,hitbox,-4,-4)){b.hitThis=true;hurt(x,b.pattern);}
+      };
+      if(toss&&b.lastBeat===0){
+        b.lastBeat=1;
+        const air=.56,gravity=1270,y0=FLOOR-100,v0=(FLOOR-y0-.5*gravity*air*air)/air;
+        const h={kind:'market-product',variant:['oil','cheese','coffee'][Math.floor(b.phase/4)%3],x:b.laneStart,y:y0,w:40,h:43,vx:(b.laneEnd-b.laneStart)/air,vy:v0,gravity,ttl:air+.03,facing:b.facing};
+        s.hazards.push(h);emit('bossHazard',{...h,pattern:b.pattern});
+        emit('bossBeat',{...cue(),beat:1,beats:1});
+      }
+      if(cart){
+        b.marketCartX=lerp(b.laneStart,b.laneEnd,clamp(u*1.14,0,1));
+        if(u>=.07&&u<=.89)strike(b.marketCartX,{x:b.marketCartX,y:FLOOR,w:MARKET_CART.w,h:MARKET_CART.h});
+        if(u>=.88&&b.lastBeat===0){b.lastBeat=1;burst(b.marketCartX,FLOOR-4,10,'dust');emit('bossBeat',{...cue(),beat:1,beats:1});}
+      }
+      if(scanner&&u>=.12&&u<=.62){
+        if(b.lastBeat===2){b.lastBeat=3;emit('bossBeat',{...cue(),beat:3,beats:3});}
+        strike(b.x,{x:b.x,y:FLOOR-16,w:256,h:107});
+      }
+      if(tags&&u>=.65&&u<=.92){
+        if(b.lastBeat===0){
+          b.lastBeat=1;for(const z of b.marketZones)burst(z.x,FLOOR-3,6,'dust');
+          emit('bossBeat',{...cue(),beat:1,beats:1});
+        }
+        for(const z of b.marketZones)strike(z.x,{x:z.x,y:FLOOR,w:z.w,h:152});
+      }
+      if(b.timer<=0){
+        b.mode='recover';b.pose='recover';b.openingHits=0;b.y=FLOOR;b.timer=1.58;
+        emit('bossRecover',{...cue(),duration:b.timer});
+      }
+    }else if((b.mode==='recover'||b.mode==='stagger')&&b.timer<=0){
+      b.phase++;b.mode='approach';b.pose='idle';b.timer=.36;
+    }
   }
   function dockBoss(dt,p,b) {
     const stomp=b.phase%2===1, duration=stomp?.64:.44, warn=stomp?.90:.83, landing=.80;
@@ -643,9 +734,9 @@ export function createGame({ onEvent = () => {}, cinematicBoss=false }={}) {
     for(const x of (s.level===0?[1100,1960,2930,3670,4470]:l.safe))if(p.x>x+5&&p.y>565&&p.grounded) checkpoint(x);
     if(p.x>map.encounterX&&s.chapter<=3&&!s.boss.surrendered&&!s.bossEncounterPending){
       checkpoint(map.encounterX-34);
-      if(s.level===0&&cinematicBoss&&!s.bossEncounterPlayed){
+      if(s.level<=1&&cinematicBoss&&!s.bossEncounterPlayed){
         p.vx=0;p.vy=0;p.attack=null;p.pose='idle';
-        s.bossEncounterPending=true;s.stage='encounter';s.objective='Dad reaches the tea house.';
+        s.bossEncounterPending=true;s.stage='encounter';s.objective=s.level===1?'Отец встретил сестру у полки с чаем.':'Dad reaches the tea house.';
         s.cameraX=clamp(p.x-VIEW_W*.40,0,map.width-VIEW_W);
         emit('bossEncounter',{x:p.x,y:p.y,boss:s.boss.kind});
       }else activateBossFight();
